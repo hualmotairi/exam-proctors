@@ -324,9 +324,11 @@ function vSetup(err) {
   $('#tabs').hidden = true; setSync('غير متصل');
   $('#app').innerHTML = `<div class="setup"><h2 style="margin:0;color:var(--primary)">ربط هذا الجهاز</h2>
     ${err ? `<p style="color:var(--warn)">${esc(err)}</p>` : ''}
-    <ol><li>افتح صفحة إنشاء رمز دخول جديد في جت هب من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">هنا</a>.</li>
-    <li>اختر المستودع الخاص بالبيانات فقط، وامنحه صلاحية قراءة وكتابة المحتوى.</li>
-    <li>انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
+    <ol><li>افتح صفحة إنشاء رمز دخول جديد في GitHub من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">هنا</a>.</li>
+    <li>اكتب أي اسم للرمز، واختر مدته إلى نهاية الاختبارات.</li>
+    <li>في خانة <span dir="ltr">Repository access</span> اختر <span dir="ltr">Only select repositories</span> ثم المستودع <span dir="ltr">exam-proctors-data</span>.</li>
+    <li>في قسم الصلاحيات غيّر <span dir="ltr">Contents</span> إلى <span dir="ltr">Read and write</span>.</li>
+    <li>اضغط <span dir="ltr">Generate token</span>، ثم انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
     <label for="tk">رمز الدخول</label><input id="tk" autocomplete="off" spellcheck="false">
     <label for="rp">المستودع</label><input id="rp" value="${esc(cfg.repo)}" spellcheck="false">
     <button class="btn main" id="go">دخول</button></div>`;
