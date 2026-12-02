@@ -199,13 +199,18 @@ function autoAssign() {
   const byDept = {}; pool().filter(t => !absent.has(t.n)).forEach(t => (byDept[t.d] ||= []).push(t.n));
   const order = Object.entries(byDept).flatMap(([d, ns]) => ns.map((n, i) => ({ n, k: (i + .5) / ns.length, d })))
     .sort((a, b) => a.k - b.k || a.d.localeCompare(b.d));
-  const groups = [...D.committees.map(c => ({ c: c.id, t: 'm', n: c.main })), ...D.committees.filter(c => c.res).map(c => ({ c: c.id, t: 'r', n: c.res }))];
-  const total = groups.reduce((s, g) => s + g.n, 0), got = groups.map(() => 0), slots = [];
-  for (let k = 0; k < total; k++) { // largest-deficit interleave
-    let bi = -1, bv = -Infinity;
-    groups.forEach((g, i) => { if (got[i] < g.n) { const v = g.n * (k + 1) / total - got[i]; if (v > bv) { bv = v; bi = i } } });
-    got[bi]++; slots.push(groups[bi]);
-  }
+  const interleave = groups => { // largest-deficit interleave so each committee gets a share of every department
+    const total = groups.reduce((s, g) => s + g.n, 0), got = groups.map(() => 0), out = [];
+    for (let k = 0; k < total; k++) {
+      let bi = -1, bv = -Infinity;
+      groups.forEach((g, i) => { if (got[i] < g.n) { const v = g.n * (k + 1) / total - got[i]; if (v > bv) { bv = v; bi = i } } });
+      got[bi]++; out.push(groups[bi]);
+    }
+    return out;
+  };
+  // main seats first, so a staff shortage only leaves reserve seats empty
+  const slots = [...interleave(D.committees.map(c => ({ c: c.id, t: 'm', n: c.main }))),
+                 ...interleave(D.committees.filter(c => c.res).map(c => ({ c: c.id, t: 'r', n: c.res })))];
   D.assign = {};
   absent.forEach(n => D.assign[n] = { c: ABSENT, t: 'r' });
   order.forEach((o, i) => D.assign[o.n] = slots[i] ? { c: slots[i].c, t: slots[i].t } : { c: SPARE, t: 'r' });
