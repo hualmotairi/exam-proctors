@@ -9,17 +9,21 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Design tokens taken from the school's committee PDFs */
 :root{
-  --primary:#24524e; --sage:#6f9d99; --sage2:#8fb4b0; --line:#c8dbd9; --tint:#e3efec;
-  --bg:#f2f7f6; --card:#fff; --ink:#111; --muted:#5b6b69; --warn:#b4472f; --warnbg:#fbe9e4; --ok:#2f7a55; --okbg:#e1f1e8;
+  --primary:#24524e; --sage:#4f7d79; --line:#c8dbd9; --field:#7f9a97; --tint:#e3efec;
+  --bg:#f2f7f6; --card:#fff; --ink:#1a1a1a; --muted:#5b6b69; --warn:#b4472f; --warnbg:#fbe9e4; --ok:#276a49; --okbg:#e1f1e8;
+  --violet:#3d3f8c; --violetbg:#e3e5f7; --blue:#1f4f86; --bluebg:#dde9f6; --green:#1f6a3b; --greenbg:#dcefe2; --amber:#7d5210; --amberbg:#fbe8c9;
+  --ui:"IBM Plex Sans Arabic",system-ui,sans-serif;
   --r:14px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",FreeSerif,serif;font-size:16px;line-height:1.6}
 button,input{font:inherit;color:inherit}
+button,input,.pill,.status,.tag,.tbl,nav,#sync,.note,.lede,.days small{font-family:var(--ui)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button{cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 96px}
 
@@ -43,15 +47,15 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 
 /* day picker + banner */
 .days{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
-.days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;text-align:center;line-height:1.35;min-width:84px}
-.days button b{display:block;font-size:15px}
-.days button small{font-size:12px;color:var(--muted)}
-.days button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
-.days button[aria-pressed=true] small{color:#dbe9e6}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-inline-start:4px;vertical-align:middle}
-.dot.ok{background:var(--ok)} .dot.draft{background:#d9a441}
-.banner{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
-.banner h2{margin:0;font-size:19px;color:var(--primary)}
+.days button{flex:none;border:2px solid transparent;background:var(--tbg);color:var(--tc);border-radius:14px;padding:8px 14px 9px;text-align:start;line-height:1.3;min-width:132px}
+.days button b{display:block;font-size:17px}
+.days button span{display:block;font-size:15px;font-weight:600}
+.days button small{display:block;font-size:12.5px;margin-top:3px}
+.days button[aria-pressed=true]{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc)}
+.t-violet{--tc:var(--violet);--tbg:var(--violetbg)} .t-blue{--tc:var(--blue);--tbg:var(--bluebg)}
+.t-green{--tc:var(--green);--tbg:var(--greenbg)} .t-amber{--tc:var(--amber);--tbg:var(--amberbg)}
+.banner{background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--tc,var(--primary));border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.banner h2{margin:0;font-size:22px;color:var(--tc,var(--primary))}
 .banner p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-inline-start:6px;vertical-align:middle}
 .status.ok{background:var(--okbg);color:var(--ok)} .status.draft{background:#fbf1dc;color:#8a6116}
@@ -59,36 +63,37 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 .actions .btn{flex:1 1 140px}
 
 /* summary strip */
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:center}
-.stat b{display:block;font-size:22px;color:var(--primary);line-height:1.2}
-.stat span{font-size:13px;color:var(--muted)}
+.lede{margin:14px 0;font-size:15px;color:var(--muted)}
+.lede b{color:var(--primary)}
 
 /* committee cards (PDF style) */
 .grid{display:grid;gap:14px}
 @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .card h2{margin:0;background:var(--sage);color:#fff;font-size:18px;padding:10px 14px;display:flex;align-items:center;gap:10px}
-.card.off h2{background:#b9c9c7}
+.card.off h2{background:var(--tint);color:var(--muted)}
+.card.off .num{color:var(--muted)}
 .num{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--primary);display:inline-grid;place-items:center;font-size:15px;flex:none}
-.card h2 small{display:block;font-size:12.5px;font-weight:400;opacity:.9}
+.card h2 small{display:block;font-size:13px;font-weight:400}
 .counts{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
 .pill{border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;background:var(--tint);color:var(--primary)}
 .pill.bad{background:var(--warnbg);color:var(--warn)}
 .sec{padding:8px 14px 12px}
 .sec h3{font-size:13.5px;color:var(--muted);margin:4px 0 6px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;min-height:36px}
+.chip{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15.5px;min-height:36px;font-family:inherit}
 .chip.res{background:#fff;border-style:dashed}
 .chip.empty{color:var(--muted);border-style:dotted;background:none}
-.chip.kin{background:var(--warnbg);border-color:#e7b9ad;color:var(--warn)}
+.chip.kin{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.chip.kin::before{content:"⚠ " / ""}
 .chip .pin{font-size:12px;margin-inline-start:4px}
-.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sage2);outline-offset:2px}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
 .note{font-size:13.5px;color:var(--muted);margin:6px 0 0}
 
 /* teachers list */
 .tools{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
-.tools input{flex:1 1 220px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.tools input{flex:1 1 220px;border:1px solid var(--field);border-radius:12px;padding:10px 12px;background:#fff}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .seg button{border:0;background:none;padding:8px 12px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--primary);color:#fff}
@@ -127,7 +132,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 /* setup */
 .setup{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:24px 0}
 .setup label{display:block;font-weight:600;margin:12px 0 4px}
-.setup input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;direction:ltr;text-align:left}
+.setup input{width:100%;border:1px solid var(--field);border-radius:10px;padding:10px;direction:ltr;text-align:left}
 .setup bdi{white-space:nowrap;font-family:system-ui,sans-serif;font-size:.9em;color:var(--ink)}
 .setup ol{padding-inline-start:20px;color:var(--muted);font-size:14.5px}
 .foot{text-align:center;color:var(--muted);font-size:14px;margin:28px 0 8px}
@@ -167,13 +172,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <header><div class="in">
   <img src="logo.png" alt="شعار ثانوية الدوغة">
-  <div><h1>توزيع الملاحظين<small>اختبارات خارج الجدول · الفترة الأولى ٢٠٢٦ / ٢٠٢٧</small></h1></div>
+  <div><h1>توزيع الملاحظين<small>اختبارات خارج الجدول، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</small></h1></div>
   <div class="sp"></div>
   <span id="sync" role="status">…</span>
   <button class="menu-btn" id="menuBtn" aria-label="القائمة">⋮</button>
 </div></header>
 
-<nav id="tabs" hidden>
+<nav id="tabs" aria-label="أقسام الموقع" hidden>
   <button data-v="d" aria-current="true">جدول اليوم</button>
   <button data-v="c">اللجان الثابتة</button>
   <button data-v="t">المعلمون</button>
@@ -347,14 +352,14 @@ function render() {
 
 const chip = (n, cls, ctx) => {
   const a = mapOf(ctx)[n] || {}, kin = isSeat(a.c) && banned(n, a.c);
-  return `<button class="chip ${cls} ${kin ? 'kin' : ''}" data-n="${esc(n)}" data-ctx="${ctx}">${esc(n)}${a.pin ? '<span class="pin" aria-label="مثبّت">📌</span>' : ''}</button>`;
+  return `<button class="chip ${cls} ${kin ? 'kin' : ''}" data-n="${esc(n)}" data-ctx="${ctx}">${esc(n)}${kin ? '<span class="sr"> (قرابة في صف اللجنة)</span>' : ''}${a.pin ? '<span class="pin" aria-hidden="true">📌</span><span class="sr"> (مثبّت)</span>' : ''}</button>`;
 };
 const gap = (k, c, t, ctx) => k > 0 ? `<button class="chip empty" data-fill="${c}|${t}|${ctx}">+ ${AR(k)} ناقص</button>` : '';
-function card(c, i, ctx, off) {
+function card(c, ctx, off) {
   const m = ctx === 'home' ? homeMembers(c.id, 'm') : inMap(ctx, c.id, 'm');
   const r = ctx === 'home' ? homeMembers(c.id, 'r') : inMap(ctx, c.id, 'r');
-  if (off) return `<section class="card off"><h2><span class="num">${AR(i + 1)}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
-  return `<section class="card"><h2><span class="num">${AR(i + 1)}</span><span>${esc(c.name)}<small>${esc(c.place)}${c.students ? ` · ${AR(c.students)} طالبًا` : ''}</small></span></h2>
+  if (off) return `<section class="card off"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
+  return `<section class="card"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>${esc(c.place)}${c.students ? `، ${AR(c.students)} طالبًا` : ''}</small></span></h2>
     <div class="counts"><span class="pill ${m.length !== c.main ? 'bad' : ''}">أساسي ${AR(m.length)} من ${AR(c.main)}</span>
     ${c.res ? `<span class="pill ${r.length !== c.res ? 'bad' : ''}">احتياط ${AR(r.length)} من ${AR(c.res)}</span>` : ''}</div>
     <div class="sec"><h3>الملاحظون</h3><div class="chips">${m.map(n => chip(n, '', ctx)).join('')}${gap(c.main - m.length, c.id, 'm', ctx)}</div></div>
@@ -366,9 +371,9 @@ const listCard = (title, sub, ns, ctx) => `<section class="card"><h2><span>${tit
 function vDay() {
   const e = exam(dayId); if (!e) return '<p class="foot">لا يوجد جدول اختبارات.</p>';
   const d = D.days[e.id];
-  let h = `<div class="days">${D.exams.map(x => { const s = D.days[x.id]; return `<button data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)}<span class="dot ${s ? (s.approved ? 'ok' : 'draft') : ''}"></span></b><small>${esc(x.date)} · ${esc(x.subject)}</small></button>` }).join('')}</div>
-    <div class="banner"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
-    <p>يوم ${esc(e.day)} ${esc(e.date)} · من ٨:٠٠ إلى ٩:١٥ · ${e.comms.length === D.committees.length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}</p>
+  let h = `<div class="days">${D.exams.map(x => { const s = D.days[x.id]; return `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)} ${esc(x.date)}</b><span>${esc(x.subject)}</span><small>${s ? (s.approved ? '✓ معتمد' : 'مسودة') : 'لم يوزَّع بعد'}</small></button>` }).join('')}</div>
+    <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
+    <p>يوم ${esc(e.day)} ${esc(e.date)}، من ٨:٠٠ إلى ٩:١٥، ${e.comms.length === D.committees.length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}</p>
     <div class="actions">`;
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
   else if (!d.approved) h += `<button class="btn main" data-act="approve">اعتماد الجدول</button><button class="btn" data-act="plan">إعادة التوزيع (يبقى المثبّت)</button><button class="btn" data-act="print">طباعة اللجان</button>`;
@@ -376,7 +381,7 @@ function vDay() {
   h += `</div></div>`;
   if (!d) return h + `<p class="note">التوزيع يمنع معلم المادة من الملاحظة ويحسبه احتياطًا، ويمنع من عنده قرابة في الصف، ويعطي الأساسي والاحتياط بالتساوي حسب الأيام المعتمدة، ويُبقي كل معلم في لجنته الثابتة قدر الإمكان.</p>`;
   const ctx = e.id;
-  h += '<div class="grid">' + D.committees.map((c, i) => card(c, i, ctx, !e.comms.includes(c.id))).join('');
+  h += '<div class="grid">' + D.committees.map(c => card(c, ctx, !e.comms.includes(c.id))).join('');
   h += listCard('مصححو المادة', 'لا يلاحظون اليوم ويُحسب لهم احتياط', inMap(ctx, CORR), ctx);
   h += listCard('بدون مهمة اليوم', 'متاحون للتبديل', inMap(ctx, IDLE), ctx) + '</div>';
   if (d.approved) h += '<p class="note">الجدول معتمد ويدخل في إحصائيات العدل. للتعديل ألغِ الاعتماد أولًا.</p>';
@@ -386,11 +391,8 @@ function vDay() {
 function vHome() {
   const need = D.committees.reduce((s, c) => s + c.main + c.res, 0);
   const placed = D.committees.reduce((s, c) => s + homeMembers(c.id).length, 0);
-  let h = `<p class="note" style="margin-top:14px">هذه اللجان الثابتة. جدول كل يوم يبدأ منها ويغيّر فقط ما يلزم.</p>
-    <div class="strip"><div class="stat"><b>${AR(placed)}/${AR(need)}</b><span>موزَّعون</span></div>
-    <div class="stat"><b>${AR(homeMembers(SPARE).length)}</b><span>احتياط عام</span></div>
-    <div class="stat"><b>${AR(homeMembers(ABSENT).length)}</b><span>معتذرون</span></div></div><div class="grid">`;
-  h += D.committees.map((c, i) => card(c, i, 'home')).join('');
+  let h = `<p class="lede">اللجان الثابتة نقطة البداية لجدول كل يوم. فيها <b>${AR(placed)}</b> من <b>${AR(need)}</b> مقعدًا مشغولًا، و<b>${AR(homeMembers(SPARE).length)}</b> في الاحتياط العام، و<b>${AR(homeMembers(ABSENT).length)}</b> معتذرون.</p><div class="grid">`;
+  h += D.committees.map(c => card(c, 'home')).join('');
   h += listCard('احتياط عام', 'متاحون للتبديل وتغطية الغياب', homeMembers(SPARE), 'home');
   h += listCard('معتذر / غائب', 'لا يدخلون أي توزيع', homeMembers(ABSENT), 'home');
   return h + '</div>';
@@ -406,9 +408,9 @@ function vTeachers() {
   let dp = '';
   list.forEach(t => {
     if (t.d !== dp) { dp = t.d; h += `<div class="dept">${esc(dp)}</div>` }
-    const kin = D.kin[t.n] ? ` · قرابة: ${D.kin[t.n].map(cname).join('، ')}` : '';
+    const kin = D.kin[t.n] ? `، قرابة: ${D.kin[t.n].map(cname).join('، ')}` : '';
     if (isRole(t.n)) h += `<button class="row" disabled><span class="nm">${esc(t.n)}</span><span class="tag role">${esc(D.roles[t.n] + kin)}</span></button>`;
-    else { const a = home(t.n); h += `<button class="row" data-n="${esc(t.n)}" data-ctx="home"><span class="nm">${esc(t.n)}</span><span class="tag ${isSeat(a.c) ? '' : 'none'}">${esc(cname(a.c))}${isSeat(a.c) && a.t === 'r' ? ' · احتياط' : ''}${esc(kin)}</span></button>` }
+    else { const a = home(t.n); h += `<button class="row" data-n="${esc(t.n)}" data-ctx="home"><span class="nm">${esc(t.n)}</span><span class="tag ${isSeat(a.c) ? '' : 'none'}">${esc(cname(a.c))}${isSeat(a.c) && a.t === 'r' ? '، احتياط' : ''}${esc(kin)}</span></button>` }
   });
   return h + (list.length ? '' : '<p class="foot">لا نتائج</p>');
 }
@@ -431,10 +433,10 @@ function vDetails() {
   const approved = D.exams.filter(x => D.days[x.id]?.approved).length;
   let h = `<div class="banner" style="margin-top:14px"><h2>تفاصيل التوزيع</h2><p>الإحصائية تحسب ${AR(approved)} من ${AR(D.exams.length)} أيام معتمدة فقط. السبب المكتوب تحت كل اسم يخص يوم ${esc(e ? e.day : '')}${d ? '' : '، ولم يُوزَّع بعد'}.</p>
     <div class="actions"><button class="btn" data-v="d">رجوع لجدول اليوم</button></div></div>
-    <div class="scroll"><table class="tbl"><thead><tr><th>المعلم</th><th>أساسي</th><th>احتياط</th><th>منها تصحيح</th><th>بلا مهمة</th><th>اليوم</th></tr></thead><tbody>`;
+    <div class="scroll"><table class="tbl"><thead><tr><th scope="col">المعلم</th><th scope="col">أساسي</th><th scope="col">احتياط</th><th scope="col">منها تصحيح</th><th scope="col">بلا مهمة</th><th scope="col">اليوم</th></tr></thead><tbody>`;
   pool().map(t => t.n).sort((a, b) => (S[b].m + S[b].r) - (S[a].m + S[a].r) || S[b].m - S[a].m).forEach(n => {
     const s = S[n], a = d?.assign[n];
-    h += `<tr><td>${esc(n)}</td><td>${AR(s.m)}</td><td>${AR(s.r)}</td><td>${AR(s.corr)}</td><td>${AR(s.idle)}</td><td>${a ? esc(cname(a.c)) + (isSeat(a.c) ? (a.t === 'm' ? ' · أساسي' : ' · احتياط') : '') : '—'}</td></tr>`;
+    h += `<tr><td>${esc(n)}</td><td>${AR(s.m)}</td><td>${AR(s.r)}</td><td>${AR(s.corr)}</td><td>${AR(s.idle)}</td><td>${a ? esc(cname(a.c)) + (isSeat(a.c) ? (a.t === 'm' ? '، أساسي' : '، احتياط') : '') : '—'}</td></tr>`;
     if (d?.why?.[n]) h += `<tr class="why"><td colspan="6">${esc(d.why[n])}</td></tr>`;
   });
   return h + '</tbody></table></div>';
@@ -448,15 +450,15 @@ function printDay(e) {
     const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp);
     return `<section class="pg">
       <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
-      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات خارج الجدول · الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
-      <div class="box"><div class="hd">${esc(c.name)} · ${esc(c.place)}</div>
+      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات خارج الجدول، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+      <div class="box"><div class="hd">اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}</div>
         <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.subject)}</b><small>المادة</small></div>
         <div><b>٨:٠٠ – ٩:١٥</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
-        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)} &nbsp; · &nbsp; <b>${c.deps.length > 1 ? 'النواب' : 'النائب'}:</b> ${c.deps.map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
+        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${c.deps.length > 1 ? 'النواب' : 'النائب'}:</b> ${c.deps.map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
       <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. علي إسماعيل إتش</span></div>
-      <div class="ft">«الدوغة... نصنع الأثر» · ${d.approved ? 'جدول معتمد' : 'مسودة غير معتمدة'}</div>
+      <div class="ft">${d.approved ? 'جدول معتمد' : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
     </section>`;
   }).join('');
   setTimeout(print, 50);
@@ -467,13 +469,13 @@ function openSheet(n, ctx) {
   const map = mapOf(ctx), a = map[n] || home(n), day = ctx !== 'home', e = day && exam(ctx);
   const locked = day && D.days[ctx].approved;
   let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(n)}</h2>
-    <p>${esc(dept(n))} · ${day ? 'اليوم' : 'لجنته الثابتة'}: ${esc(cname(a.c))}${isSeat(a.c) ? (a.t === 'r' ? ' (احتياط)' : ' (أساسي)') : ''}${D.kin[n] ? ` · قرابة في: ${D.kin[n].map(cname).join('، ')}` : ''}</p>`;
+    <p>${esc(dept(n))}، ${day ? 'اليوم' : 'لجنته الثابتة'}: ${esc(cname(a.c))}${isSeat(a.c) ? (a.t === 'r' ? ' (احتياط)' : ' (أساسي)') : ''}${D.kin[n] ? `، قرابة في: ${D.kin[n].map(cname).join('، ')}` : ''}</p>`;
   if (day && D.days[ctx].why?.[n]) h += `<p>${esc(D.days[ctx].why[n])}</p>`;
   if (locked) { $('#sheetBody').innerHTML = h + '<p>الجدول معتمد. ألغِ الاعتماد لتعديله.</p>'; return sheet.showModal() }
   const isCorr = day && e.teachers.includes(n);
   D.committees.filter(c => !day || e.comms.includes(c.id)).forEach(c => {
     const cnt = t => day ? inMap(ctx, c.id, t).length : homeMembers(c.id, t).length, dis = banned(n, c.id) || isCorr ? 'disabled' : '';
-    h += `<div class="opt"><span>${esc(c.name)}<small>${banned(n, c.id) ? 'ممنوع: قرابة في الصف' : `أساسي ${AR(cnt('m'))}/${AR(c.main)}${c.res ? ` · احتياط ${AR(cnt('r'))}/${AR(c.res)}` : ''}`}</small></span>
+    h += `<div class="opt"><span>${esc(c.name)}<small>${banned(n, c.id) ? 'ممنوع: قرابة في الصف' : `أساسي ${AR(cnt('m'))}/${AR(c.main)}${c.res ? `، احتياط ${AR(cnt('r'))}/${AR(c.res)}` : ''}`}</small></span>
       <button class="btn ${a.c === c.id && a.t === 'm' ? 'on' : ''}" data-mv="${c.id}|m" ${dis}>أساسي</button>
       ${c.res ? `<button class="btn ${a.c === c.id && a.t === 'r' ? 'on' : ''}" data-mv="${c.id}|r" ${dis}>احتياط</button>` : '<span></span>'}</div>`;
   });
@@ -488,14 +490,14 @@ function openFill(c, t, ctx) { // fill a gap from those without a seat
   const src = ctx === 'home' ? homeMembers(SPARE) : inMap(ctx, IDLE);
   const ok = src.filter(n => !banned(n, c));
   let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(cname(c))}</h2><p>اختر ${ctx === 'home' ? 'من الاحتياط العام' : 'ممن بدون مهمة اليوم'} ليكون ${t === 'm' ? 'ملاحظًا أساسيًا' : 'احتياطًا'}</p>`;
-  h += ok.length ? ok.map(n => `<button class="btn wide" data-pick="${esc(n)}|${c}|${t}|${ctx}">${esc(n)} <small>· ${esc(dept(n))}</small></button>`).join('') : '<p>لا يوجد أحد متاح.</p>';
+  h += ok.length ? ok.map(n => `<button class="btn wide" data-pick="${esc(n)}|${c}|${t}|${ctx}">${esc(n)} <small>(${esc(dept(n))})</small></button>`).join('') : '<p>لا يوجد أحد متاح.</p>';
   $('#sheetBody').innerHTML = h; sheet.showModal();
 }
 function move(n, c, t, ctx) {
   const map = mapOf(ctx), pin = ctx !== 'home' && isSeat(c);
   map[n] = { c, t, ...(pin ? { pin: true } : {}) }; // a manual move in a day draft is pinned so re-runs keep it
   if (ctx !== 'home') D.days[ctx].why[n] = 'نقل يدوي ومثبّت.';
-  queueSave(`${n} ← ${cname(c)}${isSeat(c) && t === 'r' ? ' (احتياط)' : ''}${ctx !== 'home' ? ' · ' + exam(ctx).day : ''}`); render();
+  queueSave(`${n} ← ${cname(c)}${isSeat(c) && t === 'r' ? ' (احتياط)' : ''}${ctx !== 'home' ? '، ' + exam(ctx).day : ''}`); render();
 }
 function openMenu() {
   $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>القائمة</h2><p>المستودع: <span dir="ltr">${esc(cfg.repo)}</span></p>
