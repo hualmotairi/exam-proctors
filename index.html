@@ -98,6 +98,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .setup{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:24px 0}
 .setup label{display:block;font-weight:600;margin:12px 0 4px}
 .setup input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;direction:ltr;text-align:left}
+.setup bdi{white-space:nowrap;font-family:system-ui,sans-serif;font-size:.9em;color:var(--ink)}
 .setup ol{padding-inline-start:20px;color:var(--muted);font-size:14.5px}
 .foot{text-align:center;color:var(--muted);font-size:14px;margin:28px 0 8px}
 
@@ -326,9 +327,9 @@ function vSetup(err) {
     ${err ? `<p style="color:var(--warn)">${esc(err)}</p>` : ''}
     <ol><li>افتح صفحة إنشاء رمز دخول جديد في GitHub من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">هنا</a>.</li>
     <li>اكتب أي اسم للرمز، واختر مدته إلى نهاية الاختبارات.</li>
-    <li>في خانة <span dir="ltr">Repository access</span> اختر <span dir="ltr">Only select repositories</span> ثم المستودع <span dir="ltr">exam-proctors-data</span>.</li>
-    <li>في قسم الصلاحيات غيّر <span dir="ltr">Contents</span> إلى <span dir="ltr">Read and write</span>.</li>
-    <li>اضغط <span dir="ltr">Generate token</span>، ثم انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
+    <li>في خانة <bdi dir="ltr">Repository access</bdi> اختر <bdi dir="ltr">Only select repositories</bdi> ثم المستودع <bdi dir="ltr">exam-proctors-data</bdi>.</li>
+    <li>في قسم الصلاحيات غيّر <bdi dir="ltr">Contents</bdi> إلى <bdi dir="ltr">Read and write</bdi>.</li>
+    <li>اضغط <bdi dir="ltr">Generate token</bdi>، ثم انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
     <label for="tk">رمز الدخول</label><input id="tk" autocomplete="off" spellcheck="false">
     <label for="rp">المستودع</label><input id="rp" value="${esc(cfg.repo)}" spellcheck="false">
     <button class="btn main" id="go">دخول</button></div>`;
