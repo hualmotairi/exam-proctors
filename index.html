@@ -14,7 +14,7 @@
 /* Design tokens taken from the school's committee PDFs */
 :root{
   --primary:#24524e; --sage:#6f9d99; --sage2:#8fb4b0; --line:#c8dbd9; --tint:#e3efec;
-  --bg:#f2f7f6; --card:#fff; --ink:#111; --muted:#5b6b69; --warn:#b4472f; --warnbg:#fbe9e4; --ok:#2f7a55;
+  --bg:#f2f7f6; --card:#fff; --ink:#111; --muted:#5b6b69; --warn:#b4472f; --warnbg:#fbe9e4; --ok:#2f7a55; --okbg:#e1f1e8;
   --r:14px;
 }
 *{box-sizing:border-box}
@@ -24,7 +24,7 @@ button{cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 96px}
 
 /* header */
-header{background:var(--primary);color:#fff;padding:12px 16px calc(12px);position:sticky;top:0;z-index:5}
+header{background:var(--primary);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
 header .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
 header img{width:44px;height:44px;background:#fff;border-radius:10px;padding:3px}
 header h1{font-size:19px;margin:0;font-weight:700;line-height:1.3}
@@ -41,6 +41,23 @@ nav button{flex:1;border:0;background:none;padding:10px 4px 12px;font-weight:600
 nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(--primary)}
 @media(min-width:760px){nav{position:static;max-width:980px;margin:12px auto 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}}
 
+/* day picker + banner */
+.days{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
+.days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;text-align:center;line-height:1.35;min-width:84px}
+.days button b{display:block;font-size:15px}
+.days button small{font-size:12px;color:var(--muted)}
+.days button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.days button[aria-pressed=true] small{color:#dbe9e6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-inline-start:4px;vertical-align:middle}
+.dot.ok{background:var(--ok)} .dot.draft{background:#d9a441}
+.banner{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.banner h2{margin:0;font-size:19px;color:var(--primary)}
+.banner p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-inline-start:6px;vertical-align:middle}
+.status.ok{background:var(--okbg);color:var(--ok)} .status.draft{background:#fbf1dc;color:#8a6116}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions .btn{flex:1 1 140px}
+
 /* summary strip */
 .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:center}
@@ -52,6 +69,7 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .card h2{margin:0;background:var(--sage);color:#fff;font-size:18px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.card.off h2{background:#b9c9c7}
 .num{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--primary);display:inline-grid;place-items:center;font-size:15px;flex:none}
 .card h2 small{display:block;font-size:12.5px;font-weight:400;opacity:.9}
 .counts{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
@@ -63,7 +81,10 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 .chip{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;min-height:36px}
 .chip.res{background:#fff;border-style:dashed}
 .chip.empty{color:var(--muted);border-style:dotted;background:none}
+.chip.kin{background:var(--warnbg);border-color:#e7b9ad;color:var(--warn)}
+.chip .pin{font-size:12px;margin-inline-start:4px}
 .chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sage2);outline-offset:2px}
+.note{font-size:13.5px;color:var(--muted);margin:6px 0 0}
 
 /* teachers list */
 .tools{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
@@ -75,9 +96,17 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;min-height:48px}
 .row .nm{flex:1;font-weight:600}
 .row .tag{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--tint);color:var(--primary);white-space:nowrap}
-.row .tag.role{background:#eee;color:#555}
+.row .tag.role{background:#eee;color:#555;white-space:normal}
 .row .tag.none{background:var(--warnbg);color:var(--warn)}
 .row:disabled{opacity:.8;cursor:default}
+
+/* details table */
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14.5px}
+.tbl th{background:var(--primary);color:#fff;font-weight:600;padding:8px 6px}
+.tbl td{border-top:1px solid var(--tint);padding:6px;text-align:center}
+.tbl td:first-child{text-align:start}
+.tbl tr.why td{text-align:start;color:var(--muted);font-size:13px;border-top:0;padding-top:0}
+.scroll{overflow-x:auto}
 
 /* bottom sheet */
 dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;max-height:88vh}
@@ -89,8 +118,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .opt{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--tint)}
 .opt span small{color:var(--muted);font-size:12.5px;display:block}
 .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-.btn.main{background:var(--primary);color:#fff;border-color:var(--primary);width:100%;margin-top:10px}
+.btn.main{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn.wide{width:100%;margin-top:8px;text-align:center}
 .close{float:left;border:0;background:var(--tint);border-radius:50%;width:36px;height:36px;font-size:18px}
 
@@ -102,13 +132,36 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .setup ol{padding-inline-start:20px;color:var(--muted);font-size:14.5px}
 .foot{text-align:center;color:var(--muted);font-size:14px;margin:28px 0 8px}
 
-/* print: committees only */
+/* print: one A4 page per committee */
+#print{display:none}
+@page{size:A4;margin:12mm}
 @media print{
-  header,nav,.tools,.strip,.foot,#sync,.menu-btn{display:none!important}
   body{background:#fff}
-  .card{break-inside:avoid;border-color:#999}
-  .chip{border:1px solid #999}
+  header,nav,#app,dialog{display:none!important}
+  #print{display:block}
+  .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg:last-child{break-after:auto}
 }
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:6px}
+.pg .ph .r{font-size:11pt;line-height:1.5}
+.pg .ph img{width:62px}
+.pg .tt{text-align:center;margin:8px 0 10px}
+.pg .tt h1{margin:0;font-size:20pt;color:var(--primary)}
+.pg .tt span{display:inline-block;background:var(--primary);color:#fff;border-radius:999px;padding:1px 14px;font-size:11pt;margin-top:4px}
+.pg .box{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.pg .box .hd{background:var(--sage);color:#fff;padding:5px 12px;font-weight:700;font-size:14pt}
+.pg .facts{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--tint)}
+.pg .facts div{padding:5px;border-inline-start:1px solid #fff}
+.pg .facts b{display:block;color:var(--primary);font-size:13pt}
+.pg .facts small{color:var(--muted);font-size:9.5pt}
+.pg .lead{padding:6px 12px;font-size:11.5pt}
+.pg table{width:100%;border-collapse:collapse;font-size:12pt}
+.pg th{background:var(--primary);color:#fff;padding:4px;font-weight:600}
+.pg td{border:1px solid var(--line);padding:4px 8px;height:30px}
+.pg td.c{text-align:center;width:34px}
+.pg tr.r td{background:#f6faf9}
+.pg .sig{display:flex;justify-content:space-between;margin-top:14px;font-size:11.5pt}
+.pg .ft{text-align:center;color:var(--muted);font-size:10pt;margin-top:10px}
 </style>
 </head>
 <body>
@@ -121,12 +174,14 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </div></header>
 
 <nav id="tabs" hidden>
-  <button data-v="c" aria-current="true">اللجان</button>
+  <button data-v="d" aria-current="true">جدول اليوم</button>
+  <button data-v="c">اللجان الثابتة</button>
   <button data-v="t">المعلمون</button>
   <button data-v="i">التفتيش</button>
 </nav>
 
 <main class="wrap" id="app"></main>
+<div id="print"></div>
 
 <dialog id="sheet"><div class="sh" id="sheetBody"></div></dialog>
 
@@ -134,11 +189,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const SPARE = 'spare', ABSENT = 'absent';
+const SPARE = 'spare', ABSENT = 'absent', CORR = 'corr', IDLE = 'idle';
 const LS = k => { try { return localStorage.getItem(k) } catch { return null } };
 const LSset = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
 
-let D = null, sha = null, view = 'c', phase = 'out', filter = 'all', q = '';
+let D = null, sha = null, view = 'd', phase = 'out', filter = 'all', q = '', dayId = null;
 const cfg = { token: LS('pt_token'), repo: LS('pt_repo') || 'hualmotairi/exam-proctors-data' };
 const demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.search.includes('demo');
 
@@ -159,6 +214,8 @@ async function load() {
     if (!r.ok) throw new Error('تعذّر التحميل (' + r.status + ').');
     const j = await r.json(); sha = j.sha; D = JSON.parse(b64dec(j.content));
   }
+  D.days ||= {}; D.kin ||= {}; D.exams ||= [];
+  if (!dayId) dayId = (D.exams.find(e => !D.days[e.id]?.approved) || D.exams[0] || {}).id;
   if (!D.assign || !Object.keys(D.assign).length) { autoAssign(); queueSave('توزيع أولي تلقائي'); }
   setSync('محفوظ'); render();
 }
@@ -169,6 +226,7 @@ function queueSave(msg) {
   clearTimeout(timer); timer = setTimeout(save, 900);
 }
 async function save() {
+  timer = null;
   if (demo) { LSset('pt_demo', JSON.stringify(D)); return setSync('محفوظ (تجربة)'); }
   setSync('جارِ الحفظ…');
   const r = await api('data.json', { method: 'PUT', body: JSON.stringify({
@@ -180,90 +238,177 @@ async function save() {
     // someone saved from the other device: reload theirs instead of overwriting
     setSync('تعارض', true); alert('تم تعديل التوزيع من جهاز آخر. سيُعاد التحميل، أعد آخر تعديل إن لزم.'); return load();
   }
-  setSync('فشل الحفظ — اضغط للمحاولة', true);
+  setSync('فشل الحفظ، اضغط للمحاولة', true);
 }
-window.addEventListener('beforeunload', e => { if (timer && $('#sync').textContent !== 'محفوظ') { e.preventDefault(); e.returnValue = '' } });
+window.addEventListener('beforeunload', e => { if (timer) { e.preventDefault(); e.returnValue = '' } });
 function setSync(t, err) { const s = $('#sync'); s.textContent = t; s.classList.toggle('err', !!err) }
 $('#sync').onclick = () => { if ($('#sync').classList.contains('err')) save() };
 
-/* ---------- logic ---------- */
+/* ---------- basics ---------- */
 const isRole = n => D.roles[n] != null;
 const pool = () => D.teachers.filter(t => !isRole(t.n));
-const where = n => D.assign[n] || { c: SPARE, t: 'r' };
-const members = (c, t) => pool().filter(x => { const a = where(x.n); return a.c === c && (!t || a.t === t) }).map(x => x.n);
-const cname = id => id === SPARE ? 'احتياط عام' : id === ABSENT ? 'معتذر / غائب' : (D.committees.find(c => c.id === id) || {}).name || '؟';
+const dept = n => (D.teachers.find(t => t.n === n) || {}).d || '';
+const home = n => D.assign[n] || { c: SPARE, t: 'r' };
+const banned = (n, c) => (D.kin[n] || []).includes(c);
+const comm = id => D.committees.find(c => c.id === id);
+const cname = id => ({ [SPARE]: 'احتياط عام', [ABSENT]: 'معتذر / غائب', [CORR]: 'مصحح المادة', [IDLE]: 'بدون مهمة اليوم' })[id] || (comm(id) || {}).name || '؟';
+const isSeat = id => !!comm(id);
+const exam = id => D.exams.find(e => e.id === id);
+const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h };
 
-// Balanced auto-distribution: spread every department across all committees. Keeps "absent" marks.
+// The map being edited: the fixed committees, or one day's schedule
+const mapOf = ctx => ctx === 'home' ? D.assign : D.days[ctx].assign;
+const inMap = (ctx, c, t) => Object.entries(mapOf(ctx)).filter(([n, a]) => a.c === c && (!t || a.t === t) && (ctx !== 'home' || !isRole(n))).map(([n]) => n);
+const homeMembers = (c, t) => pool().map(x => x.n).filter(n => { const a = home(n); return a.c === c && (!t || a.t === t) });
+
+/* ---------- fixed (home) committees: balanced by department, respecting kinship ---------- */
+function interleave(groups) { // largest-deficit order so each committee gets a share of every department
+  const total = groups.reduce((s, g) => s + g.n, 0), got = groups.map(() => 0), out = [];
+  for (let k = 0; k < total; k++) {
+    let bi = -1, bv = -Infinity;
+    groups.forEach((g, i) => { if (got[i] < g.n) { const v = g.n * (k + 1) / total - got[i]; if (v > bv) { bv = v; bi = i } } });
+    got[bi]++; out.push(groups[bi]);
+  }
+  return out;
+}
 function autoAssign() {
   const absent = new Set(Object.entries(D.assign || {}).filter(([, a]) => a.c === ABSENT).map(([n]) => n));
   const byDept = {}; pool().filter(t => !absent.has(t.n)).forEach(t => (byDept[t.d] ||= []).push(t.n));
   const order = Object.entries(byDept).flatMap(([d, ns]) => ns.map((n, i) => ({ n, k: (i + .5) / ns.length, d })))
     .sort((a, b) => a.k - b.k || a.d.localeCompare(b.d));
-  const interleave = groups => { // largest-deficit interleave so each committee gets a share of every department
-    const total = groups.reduce((s, g) => s + g.n, 0), got = groups.map(() => 0), out = [];
-    for (let k = 0; k < total; k++) {
-      let bi = -1, bv = -Infinity;
-      groups.forEach((g, i) => { if (got[i] < g.n) { const v = g.n * (k + 1) / total - got[i]; if (v > bv) { bv = v; bi = i } } });
-      got[bi]++; out.push(groups[bi]);
-    }
-    return out;
-  };
   // main seats first, so a staff shortage only leaves reserve seats empty
   const slots = [...interleave(D.committees.map(c => ({ c: c.id, t: 'm', n: c.main }))),
                  ...interleave(D.committees.filter(c => c.res).map(c => ({ c: c.id, t: 'r', n: c.res })))];
   D.assign = {};
   absent.forEach(n => D.assign[n] = { c: ABSENT, t: 'r' });
-  order.forEach((o, i) => D.assign[o.n] = slots[i] ? { c: slots[i].c, t: slots[i].t } : { c: SPARE, t: 'r' });
+  order.forEach(o => {
+    const i = slots.findIndex(s => !banned(o.n, s.c));
+    D.assign[o.n] = i < 0 ? { c: SPARE, t: 'r' } : (({ c, t }) => ({ c, t }))(slots.splice(i, 1)[0]);
+  });
 }
 
-function move(n, c, t) { D.assign[n] = { c, t }; queueSave(`${n} ← ${cname(c)}${t === 'r' && c !== SPARE && c !== ABSENT ? ' (احتياط)' : ''}`); render(); }
+/* ---------- daily schedule ---------- */
+// Counts only approved days (except `skip`), so re-running a draft never skews fairness
+function stats(skip) {
+  const S = {}; pool().forEach(t => S[t.n] = { m: 0, r: 0, corr: 0, idle: 0 });
+  D.exams.forEach(e => {
+    const d = D.days[e.id]; if (!d || !d.approved || e.id === skip) return;
+    Object.entries(d.assign).forEach(([n, a]) => { const s = S[n]; if (!s) return;
+      if (a.c === CORR) { s.r++; s.corr++ } else if (a.c === IDLE) s.idle++; else if (a.t === 'm') s.m++; else s.r++ });
+  });
+  return S;
+}
+
+function planDay(e) {
+  const prev = D.days[e.id]?.assign || {}, S = stats(e.id), A = {}, why = {};
+  const active = D.committees.filter(c => e.comms.includes(c.id));
+  const avail = pool().map(t => t.n).filter(n => home(n).c !== ABSENT);
+  // 1) subject teachers correct papers today: never proctor, counted as reserve
+  avail.filter(n => e.teachers.includes(n)).forEach(n => { A[n] = { c: CORR, t: 'r' }; why[n] = 'معلم مادة الاختبار اليوم، يصحح ويُحسب له احتياط.' });
+  // 2) manual pins survive a re-run
+  Object.entries(prev).forEach(([n, a]) => { if (a.pin && !A[n] && avail.includes(n)) { A[n] = { ...a }; why[n] = 'مثبّت يدويًا.' } });
+  const left = {}; active.forEach(c => left[c.id] = { m: c.main, r: c.res });
+  Object.values(A).forEach(a => { if (left[a.c]) left[a.c][a.t]--; });
+  const needM = active.reduce((s, c) => s + Math.max(0, left[c.id].m), 0), needR = active.reduce((s, c) => s + Math.max(0, left[c.id].r), 0);
+  const tie = n => hash(n + e.id);
+  avail.filter(n => !A[n] && active.every(c => banned(n, c.id))).forEach(n => { A[n] = { c: IDLE, t: 'r' }; why[n] = 'بدون مهمة اليوم: عنده قرابة في الصف الذي يختبر اليوم.' });
+  const free = avail.filter(n => !A[n]).sort((a, b) => (S[a].m + S[a].r) - (S[b].m + S[b].r) || tie(a) - tie(b));
+  // 3) fewest duties so far work today; the rest rest
+  const work = free.slice(0, needM + needR), rest = free.slice(needM + needR);
+  rest.forEach(n => { A[n] = { c: IDLE, t: 'r' }; why[n] = `بدون مهمة اليوم: اكتملت المقاعد بمن مهامهم أقل أو بالدور، وعنده ${AR(S[n].m + S[n].r)} مهام سابقة.` });
+  // 4) reserve goes to whoever has the most main duties relative to reserve
+  const byRes = [...work].sort((a, b) => (S[b].m - S[b].r) - (S[a].m - S[a].r) || S[a].r - S[b].r || tie(a) - tie(b));
+  const nMain = Math.min(work.length, needM), resSet = new Set(byRes.slice(0, work.length - nMain));
+  // 5) seat everyone: home committee first, then any allowed committee with room
+  const place = (list, t) => {
+    const allowed = n => active.filter(c => !banned(n, c.id));
+    [...list].sort((a, b) => allowed(a).length - allowed(b).length).forEach(n => {
+      const h = home(n).c, ok = allowed(n).filter(c => left[c.id][t] > 0);
+      const c = ok.find(c => c.id === h) || ok.sort((x, y) => left[y.id][t] - left[x.id][t])[0];
+      if (!c) { A[n] = { c: IDLE, t: 'r' }; why[n] = 'لا يوجد مقعد مناسب له اليوم (قرابة في الصف).'; return }
+      left[c.id][t]--; A[n] = { c: c.id, t };
+      const moved = c.id !== h ? (banned(n, h) ? ' نُقل من لجنته بسبب قرابة في صفها.' : isSeat(h) ? ' نُقل من لجنته لاكتمال مقاعدها أو لأنها لا تختبر اليوم.' : '') : ' في لجنته الثابتة.';
+      why[n] = (t === 'm' ? `أساسي: مرات الأساسي عنده ${AR(S[n].m)} والاحتياط ${AR(S[n].r)}.` : `احتياط بالدور: عنده أساسي ${AR(S[n].m)} مقابل احتياط ${AR(S[n].r)}.`) + moved;
+    });
+  };
+  place(work.filter(n => !resSet.has(n)), 'm');
+  place(work.filter(n => resSet.has(n)), 'r');
+  D.days[e.id] = { assign: A, why, approved: false, at: new Date().toISOString() };
+}
 
 /* ---------- views ---------- */
 function render() {
   $('#tabs').hidden = false;
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
-  $('#app').innerHTML = view === 'c' ? vCommittees() : view === 't' ? vTeachers() : vInspection();
+  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, i: vInspection, x: vDetails })[view]();
   $('#app').insertAdjacentHTML('beforeend', '<p class="foot">«الدوغة... نصنع الأثر»</p>');
   if (view === 't') { const i = $('#q'); i.value = q; i.oninput = e => { q = e.target.value; const p = i.selectionStart; render(); $('#q').focus(); $('#q').setSelectionRange(p, p) } }
 }
 
-function vCommittees() {
+const chip = (n, cls, ctx) => {
+  const a = mapOf(ctx)[n] || {}, kin = isSeat(a.c) && banned(n, a.c);
+  return `<button class="chip ${cls} ${kin ? 'kin' : ''}" data-n="${esc(n)}" data-ctx="${ctx}">${esc(n)}${a.pin ? '<span class="pin" aria-label="مثبّت">📌</span>' : ''}</button>`;
+};
+const gap = (k, c, t, ctx) => k > 0 ? `<button class="chip empty" data-fill="${c}|${t}|${ctx}">+ ${AR(k)} ناقص</button>` : '';
+function card(c, i, ctx, off) {
+  const m = ctx === 'home' ? homeMembers(c.id, 'm') : inMap(ctx, c.id, 'm');
+  const r = ctx === 'home' ? homeMembers(c.id, 'r') : inMap(ctx, c.id, 'r');
+  if (off) return `<section class="card off"><h2><span class="num">${AR(i + 1)}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
+  return `<section class="card"><h2><span class="num">${AR(i + 1)}</span><span>${esc(c.name)}<small>${esc(c.place)}${c.students ? ` · ${AR(c.students)} طالبًا` : ''}</small></span></h2>
+    <div class="counts"><span class="pill ${m.length !== c.main ? 'bad' : ''}">أساسي ${AR(m.length)} من ${AR(c.main)}</span>
+    ${c.res ? `<span class="pill ${r.length !== c.res ? 'bad' : ''}">احتياط ${AR(r.length)} من ${AR(c.res)}</span>` : ''}</div>
+    <div class="sec"><h3>الملاحظون</h3><div class="chips">${m.map(n => chip(n, '', ctx)).join('')}${gap(c.main - m.length, c.id, 'm', ctx)}</div></div>
+    ${c.res ? `<div class="sec"><h3>الاحتياط</h3><div class="chips">${r.map(n => chip(n, 'res', ctx)).join('')}${gap(c.res - r.length, c.id, 'r', ctx)}</div></div>` : ''}
+  </section>`;
+}
+const listCard = (title, sub, ns, ctx) => `<section class="card"><h2><span>${title}<small>${sub}</small></span></h2><div class="sec"><div class="chips">${ns.map(n => chip(n, 'res', ctx)).join('') || '<span class="chip empty">لا أحد</span>'}</div></div></section>`;
+
+function vDay() {
+  const e = exam(dayId); if (!e) return '<p class="foot">لا يوجد جدول اختبارات.</p>';
+  const d = D.days[e.id];
+  let h = `<div class="days">${D.exams.map(x => { const s = D.days[x.id]; return `<button data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)}<span class="dot ${s ? (s.approved ? 'ok' : 'draft') : ''}"></span></b><small>${esc(x.date)} · ${esc(x.subject)}</small></button>` }).join('')}</div>
+    <div class="banner"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
+    <p>يوم ${esc(e.day)} ${esc(e.date)} · من ٨:٠٠ إلى ٩:١٥ · ${e.comms.length === D.committees.length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}</p>
+    <div class="actions">`;
+  if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
+  else if (!d.approved) h += `<button class="btn main" data-act="approve">اعتماد الجدول</button><button class="btn" data-act="plan">إعادة التوزيع (يبقى المثبّت)</button><button class="btn" data-act="print">طباعة اللجان</button>`;
+  else h += `<button class="btn main" data-act="print">طباعة اللجان</button><button class="btn" data-act="unapprove">إلغاء الاعتماد للتعديل</button>`;
+  h += `</div></div>`;
+  if (!d) return h + `<p class="note">التوزيع يمنع معلم المادة من الملاحظة ويحسبه احتياطًا، ويمنع من عنده قرابة في الصف، ويعطي الأساسي والاحتياط بالتساوي حسب الأيام المعتمدة، ويُبقي كل معلم في لجنته الثابتة قدر الإمكان.</p>`;
+  const ctx = e.id;
+  h += '<div class="grid">' + D.committees.map((c, i) => card(c, i, ctx, !e.comms.includes(c.id))).join('');
+  h += listCard('مصححو المادة', 'لا يلاحظون اليوم ويُحسب لهم احتياط', inMap(ctx, CORR), ctx);
+  h += listCard('بدون مهمة اليوم', 'متاحون للتبديل', inMap(ctx, IDLE), ctx) + '</div>';
+  if (d.approved) h += '<p class="note">الجدول معتمد ويدخل في إحصائيات العدل. للتعديل ألغِ الاعتماد أولًا.</p>';
+  return h;
+}
+
+function vHome() {
   const need = D.committees.reduce((s, c) => s + c.main + c.res, 0);
-  const placed = D.committees.reduce((s, c) => s + members(c.id).length, 0);
-  let h = `<div class="strip">
-    <div class="stat"><b>${AR(placed)}/${AR(need)}</b><span>موزَّعون</span></div>
-    <div class="stat"><b>${AR(members(SPARE).length)}</b><span>احتياط عام</span></div>
-    <div class="stat"><b>${AR(members(ABSENT).length)}</b><span>معتذرون</span></div></div><div class="grid">`;
-  D.committees.forEach((c, i) => {
-    const m = members(c.id, 'm'), r = members(c.id, 'r');
-    h += `<section class="card"><h2><span class="num">${AR(i + 1)}</span><span>${esc(c.name)}<small>${esc(c.place)}${c.students ? ` · ${AR(c.students)} طالبًا` : ''}</small></span></h2>
-      <div class="counts"><span class="pill ${m.length !== c.main ? 'bad' : ''}">أساسي ${AR(m.length)} من ${AR(c.main)}</span>
-      ${c.res ? `<span class="pill ${r.length !== c.res ? 'bad' : ''}">احتياط ${AR(r.length)} من ${AR(c.res)}</span>` : ''}</div>
-      <div class="sec"><h3>الملاحظون</h3><div class="chips">${chips(m, '')}${slotsLeft(c.main - m.length, c.id, 'm')}</div></div>
-      ${c.res ? `<div class="sec"><h3>الاحتياط</h3><div class="chips">${chips(r, 'res')}${slotsLeft(c.res - r.length, c.id, 'r')}</div></div>` : ''}
-    </section>`;
-  });
-  [[SPARE, 'احتياط عام', 'متاحون للتبديل وتغطية الغياب'], [ABSENT, 'معتذر / غائب', 'لا يدخلون التوزيع التلقائي']].forEach(([id, t, s]) => {
-    const m = members(id);
-    h += `<section class="card"><h2><span>${t}<small>${s}</small></span></h2><div class="sec"><div class="chips">${chips(m, 'res') || '<span class="chip empty">لا أحد</span>'}</div></div></section>`;
-  });
+  const placed = D.committees.reduce((s, c) => s + homeMembers(c.id).length, 0);
+  let h = `<p class="note" style="margin-top:14px">هذه اللجان الثابتة. جدول كل يوم يبدأ منها ويغيّر فقط ما يلزم.</p>
+    <div class="strip"><div class="stat"><b>${AR(placed)}/${AR(need)}</b><span>موزَّعون</span></div>
+    <div class="stat"><b>${AR(homeMembers(SPARE).length)}</b><span>احتياط عام</span></div>
+    <div class="stat"><b>${AR(homeMembers(ABSENT).length)}</b><span>معتذرون</span></div></div><div class="grid">`;
+  h += D.committees.map((c, i) => card(c, i, 'home')).join('');
+  h += listCard('احتياط عام', 'متاحون للتبديل وتغطية الغياب', homeMembers(SPARE), 'home');
+  h += listCard('معتذر / غائب', 'لا يدخلون أي توزيع', homeMembers(ABSENT), 'home');
   return h + '</div>';
 }
-const chips = (ns, cls) => ns.map(n => `<button class="chip ${cls}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
-const slotsLeft = (k, c, t) => k > 0 ? `<button class="chip empty" data-fill="${c}|${t}">+ ${AR(k)} ناقص</button>` : '';
 
 function vTeachers() {
-  const segs = [['all', 'الكل'], ['spare', 'الاحتياط العام'], ['role', 'مهام ثابتة']];
+  const segs = [['all', 'الكل'], ['kin', 'قرابة'], ['role', 'مهام ثابتة']];
   let h = `<div class="tools"><input id="q" type="search" placeholder="ابحث بالاسم أو القسم" aria-label="بحث">
     <div class="seg">${segs.map(([k, t]) => `<button data-f="${k}" aria-pressed="${filter === k}">${t}</button>`).join('')}</div></div>`;
   const ql = q.trim();
   const list = D.teachers.filter(t => (!ql || t.n.includes(ql) || t.d.includes(ql)) &&
-    (filter === 'all' || (filter === 'role' ? isRole(t.n) : !isRole(t.n) && where(t.n).c === SPARE)));
-  let dept = '';
+    (filter === 'all' || (filter === 'role' ? isRole(t.n) : !!D.kin[t.n])));
+  let dp = '';
   list.forEach(t => {
-    if (t.d !== dept) { dept = t.d; h += `<div class="dept">${esc(dept)}</div>` }
-    if (isRole(t.n)) h += `<button class="row" disabled><span class="nm">${esc(t.n)}</span><span class="tag role">${esc(D.roles[t.n])}</span></button>`;
-    else { const a = where(t.n); h += `<button class="row" data-n="${esc(t.n)}"><span class="nm">${esc(t.n)}</span><span class="tag ${a.c === SPARE || a.c === ABSENT ? 'none' : ''}">${esc(cname(a.c))}${a.t === 'r' && a.c !== SPARE && a.c !== ABSENT ? ' · احتياط' : ''}</span></button>` }
+    if (t.d !== dp) { dp = t.d; h += `<div class="dept">${esc(dp)}</div>` }
+    const kin = D.kin[t.n] ? ` · قرابة: ${D.kin[t.n].map(cname).join('، ')}` : '';
+    if (isRole(t.n)) h += `<button class="row" disabled><span class="nm">${esc(t.n)}</span><span class="tag role">${esc(D.roles[t.n] + kin)}</span></button>`;
+    else { const a = home(t.n); h += `<button class="row" data-n="${esc(t.n)}" data-ctx="home"><span class="nm">${esc(t.n)}</span><span class="tag ${isSeat(a.c) ? '' : 'none'}">${esc(cname(a.c))}${isSeat(a.c) && a.t === 'r' ? ' · احتياط' : ''}${esc(kin)}</span></button>` }
   });
   return h + (list.length ? '' : '<p class="foot">لا نتائج</p>');
 }
@@ -280,48 +425,111 @@ function vInspection() {
   return h + '</div>';
 }
 
-/* ---------- sheet ---------- */
-function openSheet(n) {
-  const t = D.teachers.find(x => x.n === n), a = where(n);
-  let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(n)}</h2><p>${esc(t.d)} · الآن: ${esc(cname(a.c))}${a.t === 'r' && a.c !== SPARE && a.c !== ABSENT ? ' (احتياط)' : ''}</p>`;
-  D.committees.forEach(c => {
-    const m = members(c.id, 'm').length, r = members(c.id, 'r').length;
-    h += `<div class="opt"><span>${esc(c.name)}<small>أساسي ${AR(m)}/${AR(c.main)}${c.res ? ` · احتياط ${AR(r)}/${AR(c.res)}` : ''}</small></span>
-      <button class="btn ${a.c === c.id && a.t === 'm' ? 'on' : ''}" data-mv="${c.id}|m">أساسي</button>
-      ${c.res ? `<button class="btn ${a.c === c.id && a.t === 'r' ? 'on' : ''}" data-mv="${c.id}|r">احتياط</button>` : '<span></span>'}</div>`;
+// Hidden by design: opened from the menu only
+function vDetails() {
+  const e = exam(dayId), d = e && D.days[e.id], S = stats();
+  const approved = D.exams.filter(x => D.days[x.id]?.approved).length;
+  let h = `<div class="banner" style="margin-top:14px"><h2>تفاصيل التوزيع</h2><p>الإحصائية تحسب ${AR(approved)} من ${AR(D.exams.length)} أيام معتمدة فقط. السبب المكتوب تحت كل اسم يخص يوم ${esc(e ? e.day : '')}${d ? '' : '، ولم يُوزَّع بعد'}.</p>
+    <div class="actions"><button class="btn" data-v="d">رجوع لجدول اليوم</button></div></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>المعلم</th><th>أساسي</th><th>احتياط</th><th>منها تصحيح</th><th>بلا مهمة</th><th>اليوم</th></tr></thead><tbody>`;
+  pool().map(t => t.n).sort((a, b) => (S[b].m + S[b].r) - (S[a].m + S[a].r) || S[b].m - S[a].m).forEach(n => {
+    const s = S[n], a = d?.assign[n];
+    h += `<tr><td>${esc(n)}</td><td>${AR(s.m)}</td><td>${AR(s.r)}</td><td>${AR(s.corr)}</td><td>${AR(s.idle)}</td><td>${a ? esc(cname(a.c)) + (isSeat(a.c) ? (a.t === 'm' ? ' · أساسي' : ' · احتياط') : '') : '—'}</td></tr>`;
+    if (d?.why?.[n]) h += `<tr class="why"><td colspan="6">${esc(d.why[n])}</td></tr>`;
   });
-  h += `<button class="btn wide ${a.c === SPARE ? 'on' : ''}" data-mv="${SPARE}|r">احتياط عام</button>
-        <button class="btn wide ${a.c === ABSENT ? 'on' : ''}" data-mv="${ABSENT}|r">معتذر / غائب</button>`;
+  return h + '</tbody></table></div>';
+}
+
+/* ---------- print: one page per committee ---------- */
+function printDay(e) {
+  const d = D.days[e.id], insp = D.inspection.out;
+  const row = (n, i, t) => `<tr class="${t === 'r' ? 'r' : ''}"><td class="c">${AR(i)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td class="c" style="width:70px">${t === 'm' ? 'أساسي' : 'احتياط'}</td><td style="width:120px"></td></tr>`;
+  $('#print').innerHTML = D.committees.filter(c => e.comms.includes(c.id)).map(c => {
+    const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp);
+    return `<section class="pg">
+      <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
+      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات خارج الجدول · الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+      <div class="box"><div class="hd">${esc(c.name)} · ${esc(c.place)}</div>
+        <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.subject)}</b><small>المادة</small></div>
+        <div><b>٨:٠٠ – ٩:١٥</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
+        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)} &nbsp; · &nbsp; <b>${c.deps.length > 1 ? 'النواب' : 'النائب'}:</b> ${c.deps.map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
+      <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
+        ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
+      <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. علي إسماعيل إتش</span></div>
+      <div class="ft">«الدوغة... نصنع الأثر» · ${d.approved ? 'جدول معتمد' : 'مسودة غير معتمدة'}</div>
+    </section>`;
+  }).join('');
+  setTimeout(print, 50);
+}
+
+/* ---------- sheets ---------- */
+function openSheet(n, ctx) {
+  const map = mapOf(ctx), a = map[n] || home(n), day = ctx !== 'home', e = day && exam(ctx);
+  const locked = day && D.days[ctx].approved;
+  let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(n)}</h2>
+    <p>${esc(dept(n))} · ${day ? 'اليوم' : 'لجنته الثابتة'}: ${esc(cname(a.c))}${isSeat(a.c) ? (a.t === 'r' ? ' (احتياط)' : ' (أساسي)') : ''}${D.kin[n] ? ` · قرابة في: ${D.kin[n].map(cname).join('، ')}` : ''}</p>`;
+  if (day && D.days[ctx].why?.[n]) h += `<p>${esc(D.days[ctx].why[n])}</p>`;
+  if (locked) { $('#sheetBody').innerHTML = h + '<p>الجدول معتمد. ألغِ الاعتماد لتعديله.</p>'; return sheet.showModal() }
+  const isCorr = day && e.teachers.includes(n);
+  D.committees.filter(c => !day || e.comms.includes(c.id)).forEach(c => {
+    const cnt = t => day ? inMap(ctx, c.id, t).length : homeMembers(c.id, t).length, dis = banned(n, c.id) || isCorr ? 'disabled' : '';
+    h += `<div class="opt"><span>${esc(c.name)}<small>${banned(n, c.id) ? 'ممنوع: قرابة في الصف' : `أساسي ${AR(cnt('m'))}/${AR(c.main)}${c.res ? ` · احتياط ${AR(cnt('r'))}/${AR(c.res)}` : ''}`}</small></span>
+      <button class="btn ${a.c === c.id && a.t === 'm' ? 'on' : ''}" data-mv="${c.id}|m" ${dis}>أساسي</button>
+      ${c.res ? `<button class="btn ${a.c === c.id && a.t === 'r' ? 'on' : ''}" data-mv="${c.id}|r" ${dis}>احتياط</button>` : '<span></span>'}</div>`;
+  });
+  if (isCorr) h += '<p class="note">معلم مادة الاختبار اليوم، لا يُوضع ملاحظًا.</p>';
+  if (day) h += `<button class="btn wide ${a.c === IDLE ? 'on' : ''}" data-mv="${IDLE}|r" ${isCorr ? 'disabled' : ''}>بدون مهمة اليوم</button>
+    ${isSeat(a.c) ? `<button class="btn wide" data-pin="1">${a.pin ? 'إلغاء التثبيت' : 'تثبيت في مكانه عند إعادة التوزيع'}</button>` : ''}`;
+  else h += `<button class="btn wide ${a.c === SPARE ? 'on' : ''}" data-mv="${SPARE}|r">احتياط عام</button>
+    <button class="btn wide ${a.c === ABSENT ? 'on' : ''}" data-mv="${ABSENT}|r">معتذر / غائب</button>`;
+  $('#sheetBody').innerHTML = h; $('#sheetBody').dataset.n = n; $('#sheetBody').dataset.ctx = ctx; sheet.showModal();
+}
+function openFill(c, t, ctx) { // fill a gap from those without a seat
+  const src = ctx === 'home' ? homeMembers(SPARE) : inMap(ctx, IDLE);
+  const ok = src.filter(n => !banned(n, c));
+  let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(cname(c))}</h2><p>اختر ${ctx === 'home' ? 'من الاحتياط العام' : 'ممن بدون مهمة اليوم'} ليكون ${t === 'm' ? 'ملاحظًا أساسيًا' : 'احتياطًا'}</p>`;
+  h += ok.length ? ok.map(n => `<button class="btn wide" data-pick="${esc(n)}|${c}|${t}|${ctx}">${esc(n)} <small>· ${esc(dept(n))}</small></button>`).join('') : '<p>لا يوجد أحد متاح.</p>';
   $('#sheetBody').innerHTML = h; sheet.showModal();
 }
-function openFill(c, t) { // pick someone from the general reserve to fill a gap
-  const sp = members(SPARE);
-  let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(cname(c))}</h2><p>اختر من الاحتياط العام ليكون ${t === 'm' ? 'ملاحظًا أساسيًا' : 'احتياطًا'}</p>`;
-  h += sp.length ? sp.map(n => `<button class="btn wide" data-pick="${esc(n)}|${c}|${t}">${esc(n)} <small>· ${esc(D.teachers.find(x => x.n === n).d)}</small></button>`).join('') : '<p>لا يوجد أحد في الاحتياط العام.</p>';
-  $('#sheetBody').innerHTML = h; sheet.showModal();
+function move(n, c, t, ctx) {
+  const map = mapOf(ctx), pin = ctx !== 'home' && isSeat(c);
+  map[n] = { c, t, ...(pin ? { pin: true } : {}) }; // a manual move in a day draft is pinned so re-runs keep it
+  if (ctx !== 'home') D.days[ctx].why[n] = 'نقل يدوي ومثبّت.';
+  queueSave(`${n} ← ${cname(c)}${isSeat(c) && t === 'r' ? ' (احتياط)' : ''}${ctx !== 'home' ? ' · ' + exam(ctx).day : ''}`); render();
 }
 function openMenu() {
   $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>القائمة</h2><p>المستودع: <span dir="ltr">${esc(cfg.repo)}</span></p>
-    <button class="btn wide" id="mAuto">إعادة التوزيع التلقائي</button>
-    <button class="btn wide" id="mPrint">طباعة اللجان</button>
+    <button class="btn wide" id="mDet">تفاصيل التوزيع والإحصائية</button>
+    <button class="btn wide" id="mAuto">إعادة توزيع اللجان الثابتة</button>
     <button class="btn wide" id="mReload">إعادة التحميل</button>
     <button class="btn wide" id="mOut">تسجيل الخروج من هذا الجهاز</button>`;
   sheet.showModal();
-  $('#mAuto').onclick = () => { if (confirm('سيُعاد توزيع كل الملاحظين (عدا المعتذرين). متأكد؟')) { autoAssign(); queueSave('إعادة توزيع تلقائي'); sheet.close(); render() } };
-  $('#mPrint').onclick = () => { sheet.close(); view = 'c'; render(); setTimeout(print, 50) };
+  $('#mDet').onclick = () => { sheet.close(); view = 'x'; render(); scrollTo(0, 0) };
+  $('#mAuto').onclick = () => { if (confirm('سيُعاد توزيع اللجان الثابتة (عدا المعتذرين). جداول الأيام لا تتغير. متأكد؟')) { autoAssign(); queueSave('إعادة توزيع اللجان الثابتة'); sheet.close(); render() } };
   $('#mReload').onclick = () => { sheet.close(); load().catch(showErr) };
   $('#mOut').onclick = () => { if (confirm('سيُحذف رمز الدخول من هذا الجهاز.')) { LSset('pt_token', null); location.reload() } };
 }
 
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const sb = $('#sheetBody').dataset;
   if (b.dataset.v) { view = b.dataset.v; render(); scrollTo(0, 0) }
+  else if (b.dataset.day) { dayId = b.dataset.day; render() }
+  else if (b.dataset.act) {
+    const ex = exam(dayId), a = b.dataset.act;
+    if (a === 'plan') { if (D.days[ex.id] && !confirm('سيُعاد توزيع اليوم مع إبقاء المثبّتين. متأكد؟')) return; planDay(ex); queueSave(`توزيع ${ex.day} ${ex.subject}`) }
+    if (a === 'approve') { D.days[ex.id].approved = true; queueSave(`اعتماد ${ex.day}`) }
+    if (a === 'unapprove') { D.days[ex.id].approved = false; queueSave(`إلغاء اعتماد ${ex.day}`) }
+    if (a === 'print') return printDay(ex);
+    render();
+  }
   else if (b.dataset.f) { filter = b.dataset.f; render() }
   else if (b.dataset.p) { phase = b.dataset.p; render() }
-  else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); move(b.closest('.sh').querySelector('h2').textContent, c, t) }
-  else if (b.dataset.pick) { const [n, c, t] = b.dataset.pick.split('|'); sheet.close(); move(n, c, t) }
-  else if (b.dataset.fill) { const [c, t] = b.dataset.fill.split('|'); openFill(c, t) }
-  else if (b.dataset.n) openSheet(b.dataset.n);
+  else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); move(sb.n, c, t, sb.ctx) }
+  else if (b.dataset.pin) { const a = mapOf(sb.ctx)[sb.n]; a.pin = !a.pin; if (!a.pin) delete a.pin; sheet.close(); queueSave(`${a.pin ? 'تثبيت' : 'إلغاء تثبيت'} ${sb.n}`); render() }
+  else if (b.dataset.pick) { const [n, c, t, ctx] = b.dataset.pick.split('|'); sheet.close(); move(n, c, t, ctx) }
+  else if (b.dataset.fill) { const [c, t, ctx] = b.dataset.fill.split('|'); openFill(c, t, ctx) }
+  else if (b.dataset.n && !b.closest('dialog')) openSheet(b.dataset.n, b.dataset.ctx || 'home');
 });
 $('#menuBtn').onclick = () => D ? openMenu() : null;
 
@@ -337,7 +545,7 @@ function vSetup(err) {
     <li>اضغط <bdi dir="ltr">Generate token</bdi>، ثم انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
     <label for="tk">رمز الدخول</label><input id="tk" autocomplete="off" spellcheck="false">
     <label for="rp">المستودع</label><input id="rp" value="${esc(cfg.repo)}" spellcheck="false">
-    <button class="btn main" id="go">دخول</button></div>`;
+    <button class="btn main wide" id="go">دخول</button></div>`;
   $('#go').onclick = () => {
     cfg.token = $('#tk').value.trim(); cfg.repo = $('#rp').value.trim();
     if (!cfg.token || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) return vSetup('أدخل رمز الدخول واسم المستودع بالشكل الصحيح.');
