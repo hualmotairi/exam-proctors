@@ -209,6 +209,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn.main{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn.wide{width:100%;margin-top:8px;text-align:center}
+.files{display:grid;gap:8px;padding:12px 14px}
+.file{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;min-height:52px;font-size:15px;font-weight:600;color:inherit}
+.file::before{content:"PDF";flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--primary);border-radius:6px;padding:3px 6px}
+.file small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.pg td.t{width:80px}.pg td.s{width:110px}
 .close{float:left;border:0;background:var(--tint);border-radius:50%;width:36px;height:36px;font-size:18px}
 
 /* setup */
@@ -297,6 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <button data-v="d" aria-current="true">جدول اليوم</button>
   <button data-v="c">اللجان الثابتة</button>
   <button data-v="t">المعلمون</button>
+  <button data-v="m">المواد</button>
 </nav>
 
 <main class="wrap" id="app"></main>
@@ -370,10 +376,10 @@ const TOUR = [
   [null, 'أهلًا بك', 'هذا الموقع ينظّم لجان الاختبارات، ويوزّع الملاحظين كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا.'],
   ['#phaseSw', 'خارج الجدول وداخل الجدول', 'كل فترة صفحة مستقلة لها أيامها ولجانها الثابتة. داخل الجدول بلا لجنة الثاني عشر.'],
   ['.days', 'أيام الاختبارات', 'كل أسبوع في صف. اختر اليوم، وتحت التاريخ حالته: لم يوزَّع، مسودة، أو معتمد.'],
-  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة.'],
+  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة، و«كشوف حضور الفرق» لرؤساء اللجان والتفتيش والكنترول وبقية الفرق.'],
   ['.grid .card:not(.off) .sec', 'استبدال اسم', 'اضغط أي اسم: تظهر أفضل البدائل، وضغطة وحدة تبدّل. يظهر زر «تراجع» لثوانٍ إذا غيرت رأيك، والتبديل اليدوي يتثبّت 📌 عند إعادة التوزيع.'],
   ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
-  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة.'],
+  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، والمواد فيها بطاقات الجلوس وكشوف المناداة.'],
   ['#menuBtn', 'القائمة', 'فيها تفاصيل التوزيع والإحصائية، وتغيير اسمك، وإعادة هذه الجولة، وتسجيل الخروج.'],
   ['#sync', 'الحفظ', 'كل تعديل ينحفظ تلقائيًا. إذا ظهر «فشل الحفظ» اضغط عليه للمحاولة مرة ثانية.']
 ];
@@ -534,7 +540,7 @@ function render() {
   $('#tabs').hidden = false; $('#phaseSw').hidden = false;
   document.querySelectorAll('#phaseSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ph === phase));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
-  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, x: vDetails })[view]();
+  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, x: vDetails, m: vFiles })[view]();
   $('#app').insertAdjacentHTML('beforeend', '<p class="foot">«الدوغة... نصنع الأثر»</p>');
   prebuild();
   if (view === 't') { const i = $('#q'); i.value = q; i.oninput = e => { q = e.target.value; const p = i.selectionStart; render(); $('#q').focus(); $('#q').setSelectionRange(p, p) } }
@@ -584,7 +590,7 @@ function vDay() {
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
   else if (!d.approved) h += `<button class="btn main" data-act="approve">اعتماد الجدول</button><button class="btn" data-act="plan">إعادة التوزيع (يبقى المثبّت)</button><button class="btn" data-act="print">طباعة اللجان</button>`;
   else h += `<button class="btn main" data-act="print">طباعة اللجان</button><button class="btn" data-act="unapprove">إلغاء الاعتماد للتعديل</button>`;
-  h += `</div></div>`;
+  h += `<button class="btn" data-act="teams">كشوف حضور الفرق</button></div></div>`;
   if (!d) return h;
   const ctx = e.id;
   h += '<div class="grid">' + comms().map(c => card(c, ctx, !e.comms.includes(c.id))).join('');
@@ -729,7 +735,10 @@ async function makePdf(html, name) {
     return new File([doc.output('blob')], name.replace(/[\/:*?"<>|]/g, '-') + '.pdf', { type: 'application/pdf' });
   } finally { box.innerHTML = '' }
 }
-// one PDF at a time; a newer day state replaces the older one
+// one PDF at a time: every build shares #pdfbox
+let pdfQ = Promise.resolve();
+const queuePdf = (html, name) => (pdfQ = pdfQ.catch(() => {}).then(() => makePdf(html, name)));
+// a newer day state replaces the older one
 const pre = { key: null, file: null, busy: null };
 const pkey = e => e.id + JSON.stringify(D.days[e.id]);
 function ensurePdf(e) {
@@ -737,8 +746,7 @@ function ensurePdf(e) {
   if (pre.key === k && pre.file) return Promise.resolve(pre.file);
   if (pre.key === k && pre.busy) return pre.busy;
   pre.key = k; pre.file = null;
-  const p = pre.busy = (pre.busy || Promise.resolve()).catch(() => {})
-    .then(() => makePdf(dayPages(e), `طباعة لجان ${e.day} ${e.date}`))
+  const p = pre.busy = queuePdf(dayPages(e), `طباعة لجان ${e.day} ${e.date}`)
     .then(f => { if (pre.key === k) pre.file = f; return f })
     .finally(() => { if (pre.busy === p) pre.busy = null });
   return p;
@@ -758,11 +766,75 @@ const download = f => { const a = document.createElement('a'); a.href = URL.crea
 function printTap(e) {
   if (!touch) { $('#print').innerHTML = dayPages(e); return print() }
   if (pre.key === pkey(e) && pre.file) return sharePdf(pre.file);
-  const bz = $('#pbusy'); bz.innerHTML = '<p>جارِ تجهيز ملف PDF…</p>'; bz.classList.add('on');
-  ensurePdf(e).then(f => {
-    bz.innerHTML = '<div><p>ملف الطباعة جاهز</p><button class="btn main" id="bzGo">طباعة أو مشاركة الملف</button><button class="btn ghost" id="bzX">إلغاء</button></div>';
-    $('#bzGo').onclick = () => { bz.classList.remove('on'); sharePdf(f) }; $('#bzX').onclick = () => bz.classList.remove('on'); $('#bzGo').focus();
+  offer(ensurePdf(e), sharePdf);
+}
+// wait for a file, then hand it over from a fresh tap (phones refuse share or open otherwise)
+function offer(p, go, msg = 'جارِ تجهيز ملف PDF…') {
+  const bz = $('#pbusy'); bz.innerHTML = `<p>${msg}</p>`; bz.classList.add('on');
+  p.then(f => {
+    bz.innerHTML = '<div><p>الملف جاهز</p><button class="btn main" id="bzGo">طباعة أو مشاركة الملف</button><button class="btn ghost" id="bzX">إلغاء</button></div>';
+    $('#bzGo').onclick = () => { bz.classList.remove('on'); go(f) }; $('#bzX').onclick = () => bz.classList.remove('on'); $('#bzGo').focus();
   }).catch(x => { bz.classList.remove('on'); alert(x.message || 'تعذّر تجهيز ملف PDF.') });
+}
+
+/* ---------- attendance sheets for the fixed teams ---------- */
+function teams(e) {
+  const I = D.inspection, m = D.meta || {}, sub = n => (D.roles[n].match(/\((.+)\)/) || [])[1] || 'عضو';
+  const G = groups().filter(g => g.some(c => e.comms.includes(c.id)));
+  const R = (re, lbl) => byRole(re).map(n => [n, typeof lbl === 'function' ? lbl(n) : lbl]);
+  return [
+    ['heads', 'رؤساء اللجان ونوابهم', [...(m.chief ? [[m.chief, 'رئيس اللجان']] : []), ...(m.vices || []).map(n => [n, 'نائب رئيس اللجان']),
+      ...G.flatMap(g => [[g[0].head, `رئيس اللجنة ${cno(g[0])}`], ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
+    ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set(I[e.phase || 'out'].flatMap(x => x.names))].map(n => [n, 'عضو'])]],
+    ['control', 'الكنترول', [...R(/^رئيس الكنترول/, 'رئيس الكنترول'), ...R(/^نائب رئيس الكنترول/, 'نائب الرئيس'), ...R(/^الكنترول/, sub)]],
+    ['secret', 'الغرفة السرية', [...R(/رئيس الغرفة السرية/, 'رئيس اللجنة'), ...R(/^الغرفة السرية$/, 'عضو')]],
+    ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]]
+  ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
+}
+function teamPages(e, key) {
+  return teams(e).filter(([k]) => key === 'all' || k === key).map(([, t, rows]) => `<section class="pg">
+    <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
+    <div class="tt"><h1>كشف حضور: ${esc(t)}</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+    <div class="box"><div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.per ? Object.values(e.per).map(x => x.s).join('، ') : e.subject)}</b><small>المادة</small></div>
+      <div><b>٨:٠٠ – ${esc(e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${AR(rows.length)}</b><small>العدد</small></div></div></div>
+    <table><thead><tr><th>م</th><th>الاسم</th><th>القسم</th><th>الصفة</th><th>وقت الحضور</th><th>التوقيع</th></tr></thead><tbody>
+      ${rows.map(([n, r], i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td>${esc(r)}</td><td class="t"></td><td class="s"></td></tr>`).join('')}</tbody></table>
+    <div class="sig"><span>المسؤول: ............................</span><span>رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}</span></div>
+    <div class="ft">«الدوغة... نصنع الأثر»</div>
+  </section>`).join('');
+}
+function openTeams(e) {
+  $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>كشوف حضور الفرق</h2><p>${esc(e.day)} ${esc(e.date)}، كشف لكل فريق فيه خانة وقت الحضور والتوقيع.</p>
+    <button class="btn main wide" data-team="all">كل الكشوف</button>${teams(e).map(([k, t, r]) => `<button class="btn wide" data-team="${k}">${t} (${AR(r.length)})</button>`).join('')}`;
+  sheet.showModal();
+}
+function printTeams(e, key) {
+  const html = teamPages(e, key), name = `كشف حضور ${key === 'all' ? 'الفرق' : teams(e).find(([k]) => k === key)[1]} ${e.day} ${e.date}`;
+  if (!touch) { $('#print').innerHTML = html; return print() }
+  offer(queuePdf(html, name), sharePdf);
+}
+
+/* ---------- support files (seat cards, roll calls): PDFs in the private data repo ---------- */
+let FILES = null; const fileF = {}, fileP = {};
+async function loadFiles() {
+  const ls = d => api(d + '?ref=main', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(a => Array.isArray(a) ? a.filter(x => /\.pdf$/i.test(x.name)) : []);
+  const [cards, out, inn] = await Promise.all(['files/cards', 'files/rollcall/out', 'files/rollcall/in'].map(ls));
+  FILES = { cards, out, in: inn };
+  if (view === 'm') render();
+  [...cards, ...out, ...inn].forEach(x => getFile(x.path).catch(() => {})); // small files: fetch ahead so a tap shares at once
+}
+const getFile = path => fileP[path] ||= api(path.split('/').map(encodeURIComponent).join('/') + '?ref=main', { headers: { Accept: 'application/vnd.github.raw' } })
+  .then(r => { if (!r.ok) throw new Error('تعذّر تحميل الملف (' + r.status + ').'); return r.blob() })
+  .then(b => fileF[path] = new File([b], path.split('/').pop(), { type: 'application/pdf' }))
+  .catch(x => { delete fileP[path]; throw x });
+const openPdf = f => touch ? sharePdf(f) : open(URL.createObjectURL(f));
+function openFile(path) { fileF[path] ? openPdf(fileF[path]) : offer(getFile(path), openPdf, 'جارِ تحميل الملف…') }
+function vFiles() {
+  if (demo) return '<p class="lede">المواد غير متاحة في وضع التجربة.</p>';
+  if (!FILES) { if (FILES === null) { FILES = false; loadFiles().catch(() => { FILES = { cards: [], out: [], in: [] }; render() }) } return '<p class="lede">جارِ تحميل القائمة…</p>' }
+  const list = (t, sub, a) => `<section class="card"><h2><span>${t}<small>${sub}</small></span></h2><div class="files">${a.length ? a.map(x => `<button class="file" data-file="${esc(x.path)}"><span>${esc(x.name.replace(/\.pdf$/i, ''))}<small>${AR(Math.round(x.size / 1024))} ك.ب</small></span></button>`).join('') : '<p class="note">لا توجد ملفات بعد.</p>'}</div></section>`;
+  return `<p class="lede">ملفات جاهزة للطباعة. اضغط الملف لطباعته أو مشاركته. كشوف حضور الفرق تجدها في جدول اليوم.</p><div class="grid">
+    ${list('بطاقات الجلوس', 'تُلصق على طاولات الطلاب', FILES.cards)}${list('كشوف المناداة', PH[phase], FILES[phase])}</div>`;
 }
 addEventListener('afterprint', () => $('#print').innerHTML = '');
 
@@ -859,8 +931,11 @@ document.addEventListener('click', e => {
     if (a === 'approve') { const s = stamp(); Object.assign(D.days[ex.id], { approved: true, approvedBy: s.by, approvedAt: s.at }); queueSave(`اعتماد ${ex.day}`) }
     if (a === 'unapprove') { const s = stamp(); Object.assign(D.days[ex.id], { approved: false, approvedBy: null, approvedAt: null, editBy: s.by, editAt: s.at }); queueSave(`إلغاء اعتماد ${ex.day}`) }
     if (a === 'print') return printTap(ex);
+    if (a === 'teams') return openTeams(ex);
     render();
   }
+  else if (b.dataset.file) openFile(b.dataset.file)
+  else if (b.dataset.team) { sheet.close(); printTeams(exam(dayId), b.dataset.team) }
   else if (b.dataset.f) { filter = b.dataset.f; render() }
   else if (b.dataset.ph) { phase = b.dataset.ph; LSset('pt_phase', phase); ensureHome(); dayId = firstDay(); render() }
   else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); undoable(sb.ctx, `نقل ${sb.n} إلى ${cname(c)}`, () => move(sb.n, c, t, sb.ctx)) }
