@@ -100,7 +100,7 @@ header .sp{flex:1}
 .pg.land .br::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:16px;background:var(--sage)}
 .ktable{width:100%;border-collapse:collapse;font-size:14px}
 .ktable th{background:var(--primary);color:#fff;font-weight:600;font-size:12.5px;padding:5px 8px;text-align:start}
-.ktable td{border-bottom:1px solid var(--line);padding:4px 8px}
+.ktable td{border-bottom:1px solid var(--line);padding:4px 8px;line-height:1.4}
 .ktable tbody tr:nth-child(even) td{background:#f4f9f8}
 .ktable .c{width:30px;text-align:center;color:var(--muted)}
 .paper .note{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -249,7 +249,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 #pbusy .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 @page{size:A4;margin:12mm}
 @media print{
-  body{background:#fff}
+  html,body{background:#fff}
   header,nav,#app,dialog,#pbusy,#toast,#pdfbox{display:none!important}
   #print{display:block}
   .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -434,6 +434,8 @@ const comms = () => D.committees.filter(c => !c.phases || c.phases.includes(phas
 const exams = () => D.exams.filter(e => (e.phase || 'out') === phase);
 const HK = () => phase === 'in' ? 'assignIn' : 'assign'; // each phase keeps its own fixed committees
 const deps = c => (phase === 'in' && c.depsIn) || c.deps;
+const cno = c => (phase === 'in' && c.noIn) || c.no || '';
+const stud = n => n === 1 ? 'طالب واحد' : `${AR(n)} طالبًا`;
 const ensureHome = () => { if (!D[HK()] || !Object.keys(D[HK()]).length) { autoAssign(); queueSave(`توزيع أولي تلقائي، ${PH[phase]}`) } };
 const firstDay = () => (exams().find(e => !D.days[e.id]?.approved) || exams()[0] || {}).id;
 const isRole = n => D.roles[n] != null;
@@ -547,8 +549,8 @@ function card(c, ctx, off) {
   const m = ctx === 'home' ? homeMembers(c.id, 'm') : inMap(ctx, c.id, 'm');
   const r = ctx === 'home' ? homeMembers(c.id, 'r') : inMap(ctx, c.id, 'r');
   const pe = ctx !== 'home' && exam(ctx)?.per?.[c.id];
-  if (off) return `<section class="card off"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
-  return `<section class="card"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>${pe ? `${esc(pe.s)}، حتى ${esc(pe.end)}` : `${esc(c.place)}${c.students ? `، ${AR(c.students)} طالبًا` : ''}`}</small></span></h2>
+  if (off) return `<section class="card off"><h2><span class="num">${cno(c)}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
+  return `<section class="card"><h2><span class="num">${cno(c)}</span><span>${esc(c.name)}<small>${pe ? `${esc(pe.s)}، حتى ${esc(pe.end)}` : `${esc(c.place)}${c.students ? `، ${stud(c.students)}` : ''}`}</small></span></h2>
     <div class="counts"><span class="pill ${m.length !== c.main ? 'bad' : ''}">أساسي ${AR(m.length)} من ${AR(c.main)}</span>
     ${c.res ? `<span class="pill ${r.length !== c.res ? 'bad' : ''}">احتياط ${AR(r.length)} من ${AR(c.res)}</span>` : ''}</div>
     <div class="sec"><h3>الملاحظون</h3><div class="chips">${m.map(n => chip(n, '', ctx)).join('')}${gap(c.main - m.length, c.id, 'm', ctx)}</div></div>
@@ -622,39 +624,38 @@ function vTeachers() {
 /* structure sheets for the record (not shown in the site): org chart, heads, sub-rooms, members per committee, inspection, secret room, rapid intervention, control */
 const byRole = re => Object.keys(D.roles).filter(n => re.test(D.roles[n]));
 // committees sharing an official number (same hall and heads) show as one, like the school's kroki
-const groups = () => { const m = new Map(); comms().forEach(c => { const k = c.no || c.id; m.has(k) ? m.get(k).push(c) : m.set(k, [c]) }); return [...m.values()] };
+const groups = () => { const m = new Map(); comms().forEach(c => { const k = cno(c) || c.id; m.has(k) ? m.get(k).push(c) : m.set(k, [c]) }); return [...m.values()] };
 const gname = g => g.map(c => c.name).join(' + '), gstud = g => g.reduce((s, c) => s + (c.students || 0), 0);
 const fm = n => n.startsWith('د.') ? esc(n) : 'أ. ' + esc(n);
 const nb = (n, lbl, hd) => `<div class="nb${hd ? ' hd' : ''}">${lbl ? `<small>${lbl}</small>` : ''}${fm(n)}</div>`;
 const roles = (...ps) => `<div class="roles">${ps.map(([lbl, ns, hd]) => ns.map(n => nb(n, lbl, hd)).join('')).join('')}</div>`;
 const hrow = (num, title, info, inner, cls = 'people') => `<div class="hrow">${num}<div class="cinfo"><b>${title}</b><small>${info}</small></div><div class="${cls}">${inner}</div></div>`;
 const numb = (x, t) => `<div class="num${t ? ' t' : ''}" aria-hidden="true">${x}</div>`;
-function ktable(cap, rows, col) { // members table, split in two side by side when long
-  const half = Math.ceil(rows.length / 2), parts = rows.length > 8 ? [rows.slice(0, half), rows.slice(half)] : [rows]; let i = 0;
+function ktable(cap, rows, col, i = 0) { // members table, split in two side by side when long; i: numbering continues across pages
+  const half = Math.ceil(rows.length / 2), parts = rows.length > 8 ? [rows.slice(0, half), rows.slice(half)] : [rows];
   return `<h3 class="kh">${cap}</h3><div class="ktables${parts.length > 1 ? ' two' : ''}">${parts.map(p => `<table class="ktable"><thead><tr><th scope="col" class="c">م</th><th scope="col">اسم المعلم</th><th scope="col">${col}</th></tr></thead>
     <tbody>${p.map(([n, x]) => `<tr><td class="c">${AR(++i)}</td><td>${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`;
 }
 function slides() {
   const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو';
   const S = [], G = groups(), lead = re => byRole(re).map(fm).join('، ');
-  const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${g[0].no || ''}</b>${esc(gname(g))}<small>${fm(g[0].head)}</small></div>`),
+  const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${cno(g[0])}</b>${esc(gname(g))}<small>${fm(g[0].head)}</small></div>`),
     ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ['الكنترول', lead(/^رئيس الكنترول/)]]
       .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
     ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
     ${m.vices ? `<div class="vices">${m.vices.map(n => nb(n, 'نائب رئيس اللجان')).join('')}</div><div class="stem"></div>` : ''}
     <div class="tree" style="--n:${br.length}">${br.join('')}</div></div>`]);
-  S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(g[0].no || ''), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${AR(gstud(g))} طالبًا` : ''}`,
+  S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(cno(g[0])), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${stud(gstud(g))}` : ''}`,
     nb(g[0].head, 'رئيس اللجنة', 1) + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
-  S.push(['توزيع الفرعيات', C.map(c => hrow(numb(c.no || ''), esc(c.name), `${esc(c.place)}، ${c.subs ? `${AR(c.subs.length)} فرعيات، ${AR(c.subs.reduce((a, b) => a + b, 0))} طالبًا` : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا و${AR(c.res)} احتياط`,
+  S.push(['توزيع الفرعيات', C.map(c => hrow(numb(cno(c)), esc(c.name), `${esc(c.place)}، ${c.subs ? `${AR(c.subs.length)} فرعيات، ${stud(c.subs.reduce((a, b) => a + b, 0))}` : c.students ? stud(c.students) : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا${c.res ? ` و${AR(c.res)} احتياط` : ''}`,
     c.subs ? c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('') : '', 'subs')).join('')]);
-  C.forEach(c => {
-    const rows = [...homeMembers(c.id, 'm').map(n => [n, dept(n)]), ...homeMembers(c.id, 'r').map(n => [n, dept(n) + '، احتياط'])];
-    S.push([`اللجنة ${c.no || ''}: ${c.name}`, `${roles(['رئيس اللجنة', [c.head], 1], ['نائب', deps(c)])}
-      ${rows.length ? ktable(`الملاحظون (${AR(rows.length)})`, rows, 'القسم') : ''}<p class="note">أسماء الملاحظين من اللجنة الثابتة، وتتغير يوميًا حسب جدول اليوم.</p>`]);
-  });
-  S.push([`لجنة التفتيش، ${PH[phase]}`, `${roles(['رئيس اللجنة، متنقل على جميع اللجان', [I.head], 1])}` +
-    I[phase].map(x => hrow(numb(AR(x.names.length), 1), esc(x.c), `${AR(x.names.length)} أعضاء`, x.names.map(n => nb(n)).join(''))).join('')]);
+  // proctors as one list: they are seated per day, not tied to a committee
+  const P = pool().map(x => x.n).filter(n => home(n).c !== ABSENT).sort((a, b) => dept(a).localeCompare(dept(b), 'ar') || a.localeCompare(b, 'ar'));
+  const PER = 30, np = Math.ceil(P.length / PER);
+  for (let k = 0; k < np; k++) S.push([`الملاحظون${np > 1 ? ` (${AR(k + 1)} من ${AR(np)})` : ''}`, ktable(`${AR(P.length)} ملاحظًا، يوزَّعون على اللجان يوميًا حسب جدول اليوم`, P.slice(k * PER, (k + 1) * PER).map(n => [n, dept(n)]), 'القسم', k * PER)]);
+  const IN = [...new Set(I[phase].flatMap(x => x.names))];
+  S.push(['لجنة التفتيش', roles(['رئيس اللجنة', [I.head], 1]) + ktable(`الأعضاء (${AR(IN.length)})، متنقلون على جميع اللجان`, IN.map(n => [n, dept(n)]), 'القسم')]);
   S.push(['لجنة الغرفة السرية', roles(['رئيس اللجنة', byRole(/رئيس الغرفة السرية/), 1]) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
   S.push(['فريق التدخل السريع', roles(['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
   S.push(['الكنترول', roles(['رئيس الكنترول', byRole(/^رئيس الكنترول/), 1], ['نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)]) +
@@ -662,7 +663,7 @@ function slides() {
   return S;
 }
 const paper = (t, b, i, n) => `<section class="paper" aria-label="${esc(t)}"><div class="in">
-  <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div><div class="l">اختبارات ${PH[phase]}<br>الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧</div></div>
+  <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div><div class="l">الفترة الدراسية الأولى<br>٢٠٢٦ / ٢٠٢٧</div></div>
   <h2 class="ptitle">${esc(t)}</h2>${b}
   <div class="pfoot"><span>رئيس اللجان: <b>أ. ${esc((D.meta || {}).chief || '')}</b></span><span>صفحة ${AR(i + 1)} من ${AR(n)}</span><span>«الدوغة... نصنع الأثر»</span></div></div></section>`;
 function printStructure() {
@@ -695,8 +696,8 @@ function dayPages(e) {
     const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp), pe = e.per?.[c.id];
     return `<section class="pg">
       <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
-      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات ${PH[e.phase || 'out']}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
-      <div class="box"><div class="hd">اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}</div>
+      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+      <div class="box"><div class="hd">اللجنة ${cno(c)}: ${esc(c.name)}، ${esc(c.place)}</div>
         <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(pe ? pe.s : e.subject)}</b><small>المادة</small></div>
         <div><b>٨:٠٠ – ${esc(pe ? pe.end : e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
         <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
