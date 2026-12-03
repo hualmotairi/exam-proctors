@@ -136,6 +136,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .setup bdi{white-space:nowrap;font-family:system-ui,sans-serif;font-size:.9em;color:var(--ink)}
 .setup ol{padding-inline-start:20px;color:var(--muted);font-size:14.5px}
 .foot{text-align:center;color:var(--muted);font-size:14px;margin:28px 0 8px}
+.who{font-family:var(--ui);font-size:13px;color:var(--muted);margin-top:6px}
+.who b{color:var(--ink);font-weight:600}
+.sh input.name{width:100%;border:1px solid var(--field);border-radius:10px;padding:10px;margin:4px 0}
+
+/* tour: the step's target is lit, the rest dimmed */
+#tour{max-width:440px;border-radius:18px;margin:auto auto 16px;width:calc(100% - 24px)}
+#tour.top{margin:84px auto auto}
+#tour::backdrop{background:transparent}
+#tour .sh p{color:var(--ink);font-size:15px;font-family:var(--ui)}
+#tour .step{font-family:var(--ui);font-size:13px;color:var(--muted);margin:0}
+#tour .row2{display:flex;gap:8px}
+#tour .row2 .btn{flex:1}
+.tour-on{position:relative;z-index:6;box-shadow:0 0 0 4px #fff,0 0 0 9999px rgba(0,0,0,.5)!important;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.tour-on{transition:box-shadow .2s}}
 
 /* print: one A4 page per committee */
 #print{display:none}
@@ -189,6 +203,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <div id="print"></div>
 
 <dialog id="sheet"><div class="sh" id="sheetBody"></div></dialog>
+<dialog id="tour" aria-labelledby="tourT"><div class="sh" id="tourBody"></div></dialog>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -223,7 +238,64 @@ async function load() {
   if (!dayId) dayId = (D.exams.find(e => !D.days[e.id]?.approved) || D.exams[0] || {}).id;
   if (!D.assign || !Object.keys(D.assign).length) { autoAssign(); queueSave('توزيع أولي تلقائي'); }
   setSync('محفوظ'); render();
+  if (!me()) askName(); else if (!LS('pt_tour')) startTour();
 }
+
+/* ---------- who is using this device: the token is the owner's, so each person types their name ---------- */
+const me = () => LS('pt_name');
+const stamp = () => ({ by: me() || 'غير معروف', at: new Date().toISOString() });
+const when = iso => new Date(iso).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
+function askName(change) {
+  sheet.dataset.lock = change ? '' : '1';
+  $('#sheetBody').innerHTML = `${change ? '<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button>' : ''}<h2>اسمك</h2>
+    <p>يظهر اسمك مع كل توزيع أو اعتماد أو تعديل تسويه من هذا الجهاز.</p>
+    <form id="nameF"><label for="nm" class="sr">اسمك</label><input id="nm" class="name" required minlength="3" autocomplete="name" value="${esc(me() || '')}" placeholder="مثال: علي إسماعيل">
+    <button class="btn main wide">حفظ</button></form>`;
+  sheet.showModal(); $('#nm').focus();
+  $('#nameF').onsubmit = ev => {
+    ev.preventDefault(); const v = $('#nm').value.trim(); if (v.length < 3) return;
+    LSset('pt_name', v); delete sheet.dataset.lock; sheet.close(); render();
+    if (!LS('pt_tour')) startTour();
+  };
+}
+
+/* ---------- tour: shown once per person on each device ---------- */
+const TOUR = [
+  [null, 'أهلًا بك', 'هذا الموقع يوزّع الملاحظين على اللجان كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا. جولة قصيرة في ٦ خطوات.'],
+  ['.days', 'أيام الاختبارات', 'اختر اليوم من هنا. تحت كل يوم حالته: لم يوزَّع، مسودة، أو معتمد.'],
+  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». بعد الاعتماد تقدر تطبع كل لجنة في صفحة.'],
+  ['.grid .card:not(.off) .sec', 'تعديل اسم', 'اضغط أي اسم لنقله للجنة ثانية أو للاحتياط. النقل اليدوي يتثبّت 📌 ويبقى إذا أعدت التوزيع.'],
+  ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
+  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، والتفتيش لأعضاء لجان التفتيش.'],
+  ['#menuBtn', 'القائمة', 'فيها تفاصيل التوزيع والإحصائية، وتغيير اسمك، وإعادة هذه الجولة، وتسجيل الخروج.'],
+  ['#sync', 'الحفظ', 'كل تعديل ينحفظ تلقائيًا. إذا ظهر «فشل الحفظ» اضغط عليه للمحاولة مرة ثانية.']
+];
+let tourI = 0, tourBack = null;
+const tour = $('#tour');
+function startTour() { view = 'd'; render(); scrollTo(0, 0); tourBack = document.activeElement; tourI = 0; tourStep(0) }
+function tourStep(dir) {
+  document.querySelector('.tour-on')?.classList.remove('tour-on');
+  while (tourI >= 0 && tourI < TOUR.length && TOUR[tourI][0] && !document.querySelector(TOUR[tourI][0])) tourI += dir || 1; // skip steps whose target isn't on screen
+  if (tourI < 0) tourI = 0;
+  if (tourI >= TOUR.length) return endTour();
+  const [sel, t, p] = TOUR[tourI], el = sel && document.querySelector(sel), last = tourI === TOUR.length - 1;
+  if (el) { el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.classList.add('tour-on') }
+  const r = el?.getBoundingClientRect();
+  tour.classList.toggle('top', !!r && r.top - 70 > innerHeight - r.bottom); // card goes on the side with more room
+  $('#tourBody').innerHTML = `<p class="step">${AR(tourI + 1)} من ${AR(TOUR.length)}</p><h2 id="tourT">${t}</h2><p>${p}</p>
+    <div class="row2">${tourI ? '<button class="btn" id="tPrev">السابق</button>' : ''}<button class="btn main" id="tNext">${last ? 'ابدأ الاستخدام' : 'التالي'}</button></div>
+    ${last ? '' : '<button class="btn wide" id="tSkip">تخطّي الجولة</button>'}`;
+  if (!tour.open) tour.showModal();
+  $('#tNext').focus();
+  $('#tNext').onclick = () => { tourI++; tourStep(1) };
+  if ($('#tPrev')) $('#tPrev').onclick = () => { tourI--; tourStep(-1) };
+  if ($('#tSkip')) $('#tSkip').onclick = endTour;
+}
+function endTour() {
+  document.querySelector('.tour-on')?.classList.remove('tour-on');
+  LSset('pt_tour', '1'); if (tour.open) tour.close(); scrollTo(0, 0); tourBack?.focus?.();
+}
+tour.addEventListener('cancel', e => { e.preventDefault(); endTour() });
 
 let timer = null, pendingMsg = '';
 function queueSave(msg) {
@@ -235,7 +307,7 @@ async function save() {
   if (demo) { LSset('pt_demo', JSON.stringify(D)); return setSync('محفوظ (تجربة)'); }
   setSync('جارِ الحفظ…');
   const r = await api('data.json', { method: 'PUT', body: JSON.stringify({
-    message: pendingMsg || 'تحديث التوزيع', sha, branch: 'main',
+    message: (pendingMsg || 'تحديث التوزيع') + (me() ? ' – ' + me() : ''), sha, branch: 'main',
     content: b64enc(JSON.stringify(D, null, 1))
   }) }).catch(() => null);
   if (r && r.ok) { sha = (await r.json()).content.sha; return setSync('محفوظ') }
@@ -338,7 +410,7 @@ function planDay(e) {
   };
   place(work.filter(n => !resSet.has(n)), 'm');
   place(work.filter(n => resSet.has(n)), 'r');
-  D.days[e.id] = { assign: A, why, approved: false, at: new Date().toISOString() };
+  const s = stamp(); D.days[e.id] = { assign: A, why, approved: false, at: s.at, by: s.by };
 }
 
 /* ---------- views ---------- */
@@ -374,6 +446,7 @@ function vDay() {
   let h = `<div class="days">${D.exams.map(x => { const s = D.days[x.id]; return `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)} ${esc(x.date)}</b><span>${esc(x.subject)}</span><small>${s ? (s.approved ? '✓ معتمد' : 'مسودة') : 'لم يوزَّع بعد'}</small></button>` }).join('')}</div>
     <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
     <p>يوم ${esc(e.day)} ${esc(e.date)}، من ٨:٠٠ إلى ٩:١٥، ${e.comms.length === D.committees.length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}</p>
+    ${d ? `<p class="who">${d.by ? `وزّعه <b>${esc(d.by)}</b> ${esc(when(d.at))}` : 'وُزّع قبل تسجيل الأسماء'}${d.editBy ? `<br>آخر تعديل: <b>${esc(d.editBy)}</b> ${esc(when(d.editAt))}` : ''}${d.approved ? `<br>${d.approvedBy ? `اعتمده <b>${esc(d.approvedBy)}</b> ${esc(when(d.approvedAt))}` : 'اعتُمد قبل تسجيل الأسماء'}` : ''}</p>` : ''}
     <div class="actions">`;
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
   else if (!d.approved) h += `<button class="btn main" data-act="approve">اعتماد الجدول</button><button class="btn" data-act="plan">إعادة التوزيع (يبقى المثبّت)</button><button class="btn" data-act="print">طباعة اللجان</button>`;
@@ -458,7 +531,7 @@ function printDay(e) {
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
       <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. علي إسماعيل إتش</span></div>
-      <div class="ft">${d.approved ? 'جدول معتمد' : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
+      <div class="ft">${d.approved ? 'جدول معتمد' + (d.approvedBy ? ' من أ. ' + esc(d.approvedBy) : '') : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
     </section>`;
   }).join('');
   setTimeout(print, 50);
@@ -496,20 +569,24 @@ function openFill(c, t, ctx) { // fill a gap from those without a seat
 function move(n, c, t, ctx) {
   const map = mapOf(ctx), pin = ctx !== 'home' && isSeat(c);
   map[n] = { c, t, ...(pin ? { pin: true } : {}) }; // a manual move in a day draft is pinned so re-runs keep it
-  if (ctx !== 'home') D.days[ctx].why[n] = 'نقل يدوي ومثبّت.';
+  if (ctx !== 'home') { D.days[ctx].why[n] = 'نقل يدوي ومثبّت.'; const s = stamp(); D.days[ctx].editBy = s.by; D.days[ctx].editAt = s.at }
   queueSave(`${n} ← ${cname(c)}${isSeat(c) && t === 'r' ? ' (احتياط)' : ''}${ctx !== 'home' ? '، ' + exam(ctx).day : ''}`); render();
 }
 function openMenu() {
-  $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>القائمة</h2><p>المستودع: <span dir="ltr">${esc(cfg.repo)}</span></p>
+  $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>القائمة</h2><p>أنت: <b>${esc(me() || 'بدون اسم')}</b>، المستودع: <span dir="ltr">${esc(cfg.repo)}</span></p>
+    <button class="btn wide" id="mName">تغيير اسمي</button>
+    <button class="btn wide" id="mTour">جولة تعريفية بالموقع</button>
     <button class="btn wide" id="mDet">تفاصيل التوزيع والإحصائية</button>
     <button class="btn wide" id="mAuto">إعادة توزيع اللجان الثابتة</button>
     <button class="btn wide" id="mReload">إعادة التحميل</button>
     <button class="btn wide" id="mOut">تسجيل الخروج من هذا الجهاز</button>`;
   sheet.showModal();
+  $('#mName').onclick = () => { sheet.close(); askName(true) };
+  $('#mTour').onclick = () => { sheet.close(); startTour() };
   $('#mDet').onclick = () => { sheet.close(); view = 'x'; render(); scrollTo(0, 0) };
   $('#mAuto').onclick = () => { if (confirm('سيُعاد توزيع اللجان الثابتة (عدا المعتذرين). جداول الأيام لا تتغير. متأكد؟')) { autoAssign(); queueSave('إعادة توزيع اللجان الثابتة'); sheet.close(); render() } };
   $('#mReload').onclick = () => { sheet.close(); load().catch(showErr) };
-  $('#mOut').onclick = () => { if (confirm('سيُحذف رمز الدخول من هذا الجهاز.')) { LSset('pt_token', null); location.reload() } };
+  $('#mOut').onclick = () => { if (confirm('سيُحذف رمز الدخول من هذا الجهاز.')) { ['pt_token', 'pt_name', 'pt_tour'].forEach(k => LSset(k, null)); location.reload() } };
 }
 
 document.addEventListener('click', e => {
@@ -520,15 +597,15 @@ document.addEventListener('click', e => {
   else if (b.dataset.act) {
     const ex = exam(dayId), a = b.dataset.act;
     if (a === 'plan') { if (D.days[ex.id] && !confirm('سيُعاد توزيع اليوم مع إبقاء المثبّتين. متأكد؟')) return; planDay(ex); queueSave(`توزيع ${ex.day} ${ex.subject}`) }
-    if (a === 'approve') { D.days[ex.id].approved = true; queueSave(`اعتماد ${ex.day}`) }
-    if (a === 'unapprove') { D.days[ex.id].approved = false; queueSave(`إلغاء اعتماد ${ex.day}`) }
+    if (a === 'approve') { const s = stamp(); Object.assign(D.days[ex.id], { approved: true, approvedBy: s.by, approvedAt: s.at }); queueSave(`اعتماد ${ex.day}`) }
+    if (a === 'unapprove') { const s = stamp(); Object.assign(D.days[ex.id], { approved: false, approvedBy: null, approvedAt: null, editBy: s.by, editAt: s.at }); queueSave(`إلغاء اعتماد ${ex.day}`) }
     if (a === 'print') return printDay(ex);
     render();
   }
   else if (b.dataset.f) { filter = b.dataset.f; render() }
   else if (b.dataset.p) { phase = b.dataset.p; render() }
   else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); move(sb.n, c, t, sb.ctx) }
-  else if (b.dataset.pin) { const a = mapOf(sb.ctx)[sb.n]; a.pin = !a.pin; if (!a.pin) delete a.pin; sheet.close(); queueSave(`${a.pin ? 'تثبيت' : 'إلغاء تثبيت'} ${sb.n}`); render() }
+  else if (b.dataset.pin) { const a = mapOf(sb.ctx)[sb.n]; a.pin = !a.pin; if (!a.pin) delete a.pin; if (sb.ctx !== 'home') { const s = stamp(); D.days[sb.ctx].editBy = s.by; D.days[sb.ctx].editAt = s.at } sheet.close(); queueSave(`${a.pin ? 'تثبيت' : 'إلغاء تثبيت'} ${sb.n}`); render() }
   else if (b.dataset.pick) { const [n, c, t, ctx] = b.dataset.pick.split('|'); sheet.close(); move(n, c, t, ctx) }
   else if (b.dataset.fill) { const [c, t, ctx] = b.dataset.fill.split('|'); openFill(c, t, ctx) }
   else if (b.dataset.n && !b.closest('dialog')) openSheet(b.dataset.n, b.dataset.ctx || 'home');
@@ -551,14 +628,15 @@ function vSetup(err) {
   $('#go').onclick = () => {
     cfg.token = $('#tk').value.trim(); cfg.repo = $('#rp').value.trim();
     if (!cfg.token || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) return vSetup('أدخل رمز الدخول واسم المستودع بالشكل الصحيح.');
-    LSset('pt_token', cfg.token); LSset('pt_repo', cfg.repo);
+    LSset('pt_token', cfg.token); LSset('pt_repo', cfg.repo); LSset('pt_name', null); LSset('pt_tour', null);
     load().catch(showErr);
   };
 }
 function showErr(e) { if (demo) return alert(e.message); LSset('pt_token', null); vSetup(e.message) }
 
 const sheet = $('#sheet');
-sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close() });
+sheet.addEventListener('click', e => { if (e.target === sheet && !sheet.dataset.lock) sheet.close() });
+sheet.addEventListener('cancel', e => { if (sheet.dataset.lock) e.preventDefault() });
 if (demo || cfg.token) load().catch(showErr); else vSetup();
 </script>
 </body>
