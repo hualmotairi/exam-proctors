@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#24524e">
-<title>توزيع الملاحظين</title>
+<title>لجان ثانوية الدوغة</title>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +37,44 @@ header .sp{flex:1}
 #sync{font-size:12px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;white-space:nowrap}
 #sync.err{background:var(--warn)}
 .menu-btn{background:rgba(255,255,255,.14);border:0;border-radius:10px;width:40px;height:40px;color:#fff;font-size:22px}
+
+/* phase switch: outside / inside the schedule are separate pages */
+.phase{max-width:980px;margin:10px auto 0;display:flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px}
+.phase[hidden]{display:none}
+.phase button{flex:1;border:0;background:none;color:#fff;font-family:var(--ui);font-weight:600;font-size:15px;padding:7px;border-radius:9px;min-height:40px}
+.phase button[aria-pressed=true]{background:#fff;color:var(--primary)}
+
+/* structure page (kroki style): one slide per section */
+.slide{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 12px;margin:14px 0}
+.ribbon{display:block;width:max-content;max-width:100%;margin:0 auto 14px;background:var(--primary);color:#fff;border-radius:999px;padding:5px 22px;font-size:19px;text-align:center}
+.slide .sub-t{text-align:center;color:var(--muted);font-family:var(--ui);font-size:13.5px;margin:-8px 0 12px}
+.nb{border:2px solid var(--primary);border-radius:12px;background:var(--bg);padding:6px 12px;font-weight:700;text-align:center}
+.nb small{display:block;font-family:var(--ui);font-weight:500;font-size:12.5px;color:var(--muted)}
+.org{display:grid;gap:10px;justify-items:center}
+.org .chief{font-size:19px;padding:8px 22px;background:var(--primary);color:#fff;border-color:var(--primary)}
+.org .chief small{color:#dfeceb}
+.org .vices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.org .stem{width:3px;height:14px;background:var(--sage)}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;width:100%;margin-top:6px}
+.oval{border-radius:999px;background:var(--tint);border:1px solid var(--sage);padding:7px 12px;text-align:center;font-weight:700;color:var(--primary)}
+.oval small{display:block;font-family:var(--ui);font-weight:500;font-size:12.5px;color:var(--ink)}
+.brk{display:grid;grid-template-columns:minmax(118px,36%) 1fr;align-items:center;margin:12px 0}
+.cbox{border:2px dashed var(--sage);border-radius:14px;background:var(--bg);padding:10px 8px;text-align:center;line-height:1.45}
+.cbox b{display:block;color:var(--primary);font-size:17px}
+.cbox small{display:block;font-family:var(--ui);font-size:12.5px;color:var(--muted)}
+.brk .names{display:grid;gap:6px;border-inline-start:3px solid var(--sage);margin-inline-start:14px;padding-inline-start:12px}
+.brk .names .nb{position:relative}
+.brk .names .nb::before{content:"";position:absolute;inset-inline-start:-17px;top:50%;width:14px;border-top:3px solid var(--sage)}
+.subrow{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.subrow h3{margin:0;background:var(--tint);color:var(--primary);font-size:15.5px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.subrow h3 span{font-family:var(--ui);font-size:13px;color:var(--ink);font-weight:600}
+.subs{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.sub{border:1px solid var(--line);border-radius:10px;min-width:66px;padding:3px 6px;text-align:center;background:#fff}
+.sub b{display:block;font-size:18px;color:var(--primary);line-height:1.3}
+.sub small{font-family:var(--ui);font-size:11.5px;color:var(--muted)}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.mem .nb{border-width:1px;font-weight:600}
+.slide .note{text-align:center}
 
 /* tabs (bottom on phone) */
 nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
@@ -160,7 +198,21 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   #print{display:block}
   .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg:last-child{break-after:auto}
+  .pg.land{page:land;font-size:12pt}
 }
+@page land{size:A4 landscape;margin:10mm}
+.pg.land .tt{margin:4px 0 8px}
+.pg.land .nb{padding:2px 8px;font-size:11pt;border-width:1px}
+.pg.land .brk{margin:6px 0;grid-template-columns:30% 1fr}
+.pg.land .brk .names{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.pg.land .brk .names .nb::before{display:none}
+.pg.land .mem{grid-template-columns:repeat(4,1fr)}
+.pg.land .subrow{margin:5px 0}
+.pg.land .subrow h3{padding:3px 10px;font-size:12pt}
+.pg.land .subs{padding:4px;gap:4px}
+.pg.land .sub{min-width:56px;padding:0 4px}
+.pg.land .sub b{font-size:13pt}
+.pg.land .ph{padding-bottom:3px}.pg.land .ph img{width:48px}
 .pg .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:6px}
 .pg .ph .r{font-size:11pt;line-height:1.5}
 .pg .ph img{width:62px}
@@ -186,17 +238,19 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <header><div class="in">
   <img src="logo.png" alt="شعار ثانوية الدوغة">
-  <div><h1>توزيع الملاحظين<small>اختبارات خارج الجدول، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</small></h1></div>
+  <div><h1>لجان ثانوية الدوغة<small id="sub">الفترة الأولى ٢٠٢٦ / ٢٠٢٧</small></h1></div>
   <div class="sp"></div>
   <span id="sync" role="status">…</span>
   <button class="menu-btn" id="menuBtn" aria-label="القائمة">⋮</button>
-</div></header>
+</div>
+  <div class="phase" id="phaseSw" role="group" aria-label="فترة الاختبارات" hidden><button data-ph="out">خارج الجدول</button><button data-ph="in">داخل الجدول</button></div>
+</header>
 
 <nav id="tabs" aria-label="أقسام الموقع" hidden>
   <button data-v="d" aria-current="true">جدول اليوم</button>
   <button data-v="c">اللجان الثابتة</button>
+  <button data-v="k">الهيكل</button>
   <button data-v="t">المعلمون</button>
-  <button data-v="i">التفتيش</button>
 </nav>
 
 <main class="wrap" id="app"></main>
@@ -213,7 +267,7 @@ const SPARE = 'spare', ABSENT = 'absent', CORR = 'corr', IDLE = 'idle';
 const LS = k => { try { return localStorage.getItem(k) } catch { return null } };
 const LSset = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
 
-let D = null, sha = null, view = 'd', phase = 'out', filter = 'all', q = '', dayId = null;
+let D = null, sha = null, view = 'd', phase = LS('pt_phase') === 'in' ? 'in' : 'out', filter = 'all', q = '', dayId = null;
 // iOS browsers can paste invisible direction marks into an RTL page; WebKit then fails fetch with "Type error"
 const cleanTok = s => (s || '').replace(/[^\w]/g, ''), cleanRepo = s => (s || '').replace(/[^\w.\/-]/g, '');
 const cfg = { token: cleanTok(LS('pt_token')) || null, repo: cleanRepo(LS('pt_repo')) || 'hualmotairi/exam-proctors-data' };
@@ -237,8 +291,9 @@ async function load() {
     const j = await r.json(); sha = j.sha; D = JSON.parse(b64dec(j.content));
   }
   D.days ||= {}; D.kin ||= {}; D.exams ||= [];
-  if (!dayId) dayId = (D.exams.find(e => !D.days[e.id]?.approved) || D.exams[0] || {}).id;
-  if (!D.assign || !Object.keys(D.assign).length) { autoAssign(); queueSave('توزيع أولي تلقائي'); }
+  D.assignIn ||= Object.fromEntries(Object.entries(D.assign || {}).map(([n, a]) => [n, a.c === 'c12' ? { c: SPARE, t: 'r' } : a]));
+  if (!exam(dayId) || (exam(dayId).phase || 'out') !== phase) dayId = firstDay();
+  if (!D[HK()] || !Object.keys(D[HK()]).length) { autoAssign(); queueSave('توزيع أولي تلقائي'); }
   setSync('محفوظ'); render();
   if (!me()) askName(); else if (!LS('pt_tour')) startTour();
 }
@@ -263,12 +318,13 @@ function askName(change) {
 
 /* ---------- tour: shown once per person on each device ---------- */
 const TOUR = [
-  [null, 'أهلًا بك', 'هذا الموقع يوزّع الملاحظين على اللجان كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا. جولة قصيرة في ٦ خطوات.'],
+  [null, 'أهلًا بك', 'هذا الموقع ينظّم لجان الاختبارات، ويوزّع الملاحظين كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا.'],
+  ['#phaseSw', 'خارج الجدول وداخل الجدول', 'كل فترة صفحة مستقلة لها أيامها ولجانها الثابتة. داخل الجدول بلا لجنة الثاني عشر.'],
   ['.days', 'أيام الاختبارات', 'اختر اليوم من هنا. تحت كل يوم حالته: لم يوزَّع، مسودة، أو معتمد.'],
   ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». بعد الاعتماد تقدر تطبع كل لجنة في صفحة.'],
   ['.grid .card:not(.off) .sec', 'تعديل اسم', 'اضغط أي اسم لنقله للجنة ثانية أو للاحتياط. النقل اليدوي يتثبّت 📌 ويبقى إذا أعدت التوزيع.'],
   ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
-  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، والتفتيش لأعضاء لجان التفتيش.'],
+  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والهيكل يعرض رؤساء اللجان والفرعيات والتفتيش والغرفة السرية والتدخل السريع والكنترول، والمعلمون للبحث والقرابة.'],
   ['#menuBtn', 'القائمة', 'فيها تفاصيل التوزيع والإحصائية، وتغيير اسمك، وإعادة هذه الجولة، وتسجيل الخروج.'],
   ['#sync', 'الحفظ', 'كل تعديل ينحفظ تلقائيًا. إذا ظهر «فشل الحفظ» اضغط عليه للمحاولة مرة ثانية.']
 ];
@@ -324,10 +380,16 @@ function setSync(t, err) { const s = $('#sync'); s.textContent = t; s.classList.
 $('#sync').onclick = () => { if ($('#sync').classList.contains('err')) save() };
 
 /* ---------- basics ---------- */
+const PH = { out: 'خارج الجدول', in: 'داخل الجدول' };
+const comms = () => D.committees.filter(c => !c.phases || c.phases.includes(phase));
+const exams = () => D.exams.filter(e => (e.phase || 'out') === phase);
+const HK = () => phase === 'in' ? 'assignIn' : 'assign'; // each phase keeps its own fixed committees
+const deps = c => (phase === 'in' && c.depsIn) || c.deps;
+const firstDay = () => (exams().find(e => !D.days[e.id]?.approved) || exams()[0] || {}).id;
 const isRole = n => D.roles[n] != null;
 const pool = () => D.teachers.filter(t => !isRole(t.n));
 const dept = n => (D.teachers.find(t => t.n === n) || {}).d || '';
-const home = n => D.assign[n] || { c: SPARE, t: 'r' };
+const home = n => D[HK()][n] || { c: SPARE, t: 'r' };
 const banned = (n, c) => (D.kin[n] || []).includes(c);
 const comm = id => D.committees.find(c => c.id === id);
 const cname = id => ({ [SPARE]: 'احتياط عام', [ABSENT]: 'معتذر / غائب', [CORR]: 'مصحح المادة', [IDLE]: 'بدون مهمة اليوم' })[id] || (comm(id) || {}).name || '؟';
@@ -336,7 +398,7 @@ const exam = id => D.exams.find(e => e.id === id);
 const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h };
 
 // The map being edited: the fixed committees, or one day's schedule
-const mapOf = ctx => ctx === 'home' ? D.assign : D.days[ctx].assign;
+const mapOf = ctx => ctx === 'home' ? D[HK()] : D.days[ctx].assign;
 const inMap = (ctx, c, t) => Object.entries(mapOf(ctx)).filter(([n, a]) => a.c === c && (!t || a.t === t) && (ctx !== 'home' || !isRole(n))).map(([n]) => n);
 const homeMembers = (c, t) => pool().map(x => x.n).filter(n => { const a = home(n); return a.c === c && (!t || a.t === t) });
 
@@ -351,18 +413,18 @@ function interleave(groups) { // largest-deficit order so each committee gets a 
   return out;
 }
 function autoAssign() {
-  const absent = new Set(Object.entries(D.assign || {}).filter(([, a]) => a.c === ABSENT).map(([n]) => n));
+  const absent = new Set(Object.entries(D[HK()] || {}).filter(([, a]) => a.c === ABSENT).map(([n]) => n));
   const byDept = {}; pool().filter(t => !absent.has(t.n)).forEach(t => (byDept[t.d] ||= []).push(t.n));
   const order = Object.entries(byDept).flatMap(([d, ns]) => ns.map((n, i) => ({ n, k: (i + .5) / ns.length, d })))
     .sort((a, b) => a.k - b.k || a.d.localeCompare(b.d));
   // main seats first, so a staff shortage only leaves reserve seats empty
-  const slots = [...interleave(D.committees.map(c => ({ c: c.id, t: 'm', n: c.main }))),
-                 ...interleave(D.committees.filter(c => c.res).map(c => ({ c: c.id, t: 'r', n: c.res })))];
-  D.assign = {};
-  absent.forEach(n => D.assign[n] = { c: ABSENT, t: 'r' });
+  const slots = [...interleave(comms().map(c => ({ c: c.id, t: 'm', n: c.main }))),
+                 ...interleave(comms().filter(c => c.res).map(c => ({ c: c.id, t: 'r', n: c.res })))];
+  const A = D[HK()] = {};
+  absent.forEach(n => A[n] = { c: ABSENT, t: 'r' });
   order.forEach(o => {
     const i = slots.findIndex(s => !banned(o.n, s.c));
-    D.assign[o.n] = i < 0 ? { c: SPARE, t: 'r' } : (({ c, t }) => ({ c, t }))(slots.splice(i, 1)[0]);
+    A[o.n] = i < 0 ? { c: SPARE, t: 'r' } : (({ c, t }) => ({ c, t }))(slots.splice(i, 1)[0]);
   });
 }
 
@@ -417,9 +479,11 @@ function planDay(e) {
 
 /* ---------- views ---------- */
 function render() {
-  $('#tabs').hidden = false;
+  $('#tabs').hidden = false; $('#phaseSw').hidden = false;
+  document.querySelectorAll('#phaseSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ph === phase));
+  $('#sub').textContent = `${PH[phase]}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧`;
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
-  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, i: vInspection, x: vDetails })[view]();
+  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, k: vStructure, x: vDetails })[view]();
   $('#app').insertAdjacentHTML('beforeend', '<p class="foot">«الدوغة... نصنع الأثر»</p>');
   if (view === 't') { const i = $('#q'); i.value = q; i.oninput = e => { q = e.target.value; const p = i.selectionStart; render(); $('#q').focus(); $('#q').setSelectionRange(p, p) } }
 }
@@ -432,8 +496,9 @@ const gap = (k, c, t, ctx) => k > 0 ? `<button class="chip empty" data-fill="${c
 function card(c, ctx, off) {
   const m = ctx === 'home' ? homeMembers(c.id, 'm') : inMap(ctx, c.id, 'm');
   const r = ctx === 'home' ? homeMembers(c.id, 'r') : inMap(ctx, c.id, 'r');
+  const pe = ctx !== 'home' && exam(ctx)?.per?.[c.id];
   if (off) return `<section class="card off"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>لا يوجد اختبار لهذه اللجنة اليوم</small></span></h2></section>`;
-  return `<section class="card"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>${esc(c.place)}${c.students ? `، ${AR(c.students)} طالبًا` : ''}</small></span></h2>
+  return `<section class="card"><h2><span class="num">${c.no || ''}</span><span>${esc(c.name)}<small>${pe ? `${esc(pe.s)}، حتى ${esc(pe.end)}` : `${esc(c.place)}${c.students ? `، ${AR(c.students)} طالبًا` : ''}`}</small></span></h2>
     <div class="counts"><span class="pill ${m.length !== c.main ? 'bad' : ''}">أساسي ${AR(m.length)} من ${AR(c.main)}</span>
     ${c.res ? `<span class="pill ${r.length !== c.res ? 'bad' : ''}">احتياط ${AR(r.length)} من ${AR(c.res)}</span>` : ''}</div>
     <div class="sec"><h3>الملاحظون</h3><div class="chips">${m.map(n => chip(n, '', ctx)).join('')}${gap(c.main - m.length, c.id, 'm', ctx)}</div></div>
@@ -445,9 +510,9 @@ const listCard = (title, sub, ns, ctx) => `<section class="card"><h2><span>${tit
 function vDay() {
   const e = exam(dayId); if (!e) return '<p class="foot">لا يوجد جدول اختبارات.</p>';
   const d = D.days[e.id];
-  let h = `<div class="days">${D.exams.map(x => { const s = D.days[x.id]; return `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)} ${esc(x.date)}</b><span>${esc(x.subject)}</span><small>${s ? (s.approved ? '✓ معتمد' : 'مسودة') : 'لم يوزَّع بعد'}</small></button>` }).join('')}</div>
+  let h = `<div class="days">${exams().map(x => { const s = D.days[x.id]; return `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)} ${esc(x.date)}</b><span>${esc(x.subject)}</span><small>${s ? (s.approved ? '✓ معتمد' : 'مسودة') : 'لم يوزَّع بعد'}</small></button>` }).join('')}</div>
     <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
-    <p>يوم ${esc(e.day)} ${esc(e.date)}، من ٨:٠٠ إلى ٩:١٥، ${e.comms.length === D.committees.length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}</p>
+    <p>يوم ${esc(e.day)} ${esc(e.date)}، ${e.per ? 'من ٨:٠٠، ' + Object.entries(e.per).map(([c, x]) => `${esc(cname(c))}: ${esc(x.s)}`).join('، ') : `من ٨:٠٠ إلى ٩:١٥، ${e.comms.length >= comms().length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}`}</p>
     ${d ? `<p class="who">${d.by ? `وزّعه <b>${esc(d.by)}</b> ${esc(when(d.at))}` : 'وُزّع قبل تسجيل الأسماء'}${d.editBy ? `<br>آخر تعديل: <b>${esc(d.editBy)}</b> ${esc(when(d.editAt))}` : ''}${d.approved ? `<br>${d.approvedBy ? `اعتمده <b>${esc(d.approvedBy)}</b> ${esc(when(d.approvedAt))}` : 'اعتُمد قبل تسجيل الأسماء'}` : ''}</p>` : ''}
     <div class="actions">`;
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
@@ -456,7 +521,7 @@ function vDay() {
   h += `</div></div>`;
   if (!d) return h + `<p class="note">التوزيع يمنع معلم المادة من الملاحظة ويحسبه احتياطًا، ويمنع من عنده قرابة في الصف، ويعطي الأساسي والاحتياط بالتساوي حسب الأيام المعتمدة، ويُبقي كل معلم في لجنته الثابتة قدر الإمكان.</p>`;
   const ctx = e.id;
-  h += '<div class="grid">' + D.committees.map(c => card(c, ctx, !e.comms.includes(c.id))).join('');
+  h += '<div class="grid">' + comms().map(c => card(c, ctx, !e.comms.includes(c.id))).join('');
   h += listCard('مصححو المادة', 'لا يلاحظون اليوم ويُحسب لهم احتياط', inMap(ctx, CORR), ctx);
   h += listCard('بدون مهمة اليوم', 'متاحون للتبديل', inMap(ctx, IDLE), ctx) + '</div>';
   if (d.approved) h += '<p class="note">الجدول معتمد ويدخل في إحصائيات العدل. للتعديل ألغِ الاعتماد أولًا.</p>';
@@ -464,10 +529,10 @@ function vDay() {
 }
 
 function vHome() {
-  const need = D.committees.reduce((s, c) => s + c.main + c.res, 0);
-  const placed = D.committees.reduce((s, c) => s + homeMembers(c.id).length, 0);
-  let h = `<p class="lede">اللجان الثابتة نقطة البداية لجدول كل يوم. فيها <b>${AR(placed)}</b> من <b>${AR(need)}</b> مقعدًا مشغولًا، و<b>${AR(homeMembers(SPARE).length)}</b> في الاحتياط العام، و<b>${AR(homeMembers(ABSENT).length)}</b> معتذرون.</p><div class="grid">`;
-  h += D.committees.map(c => card(c, 'home')).join('');
+  const need = comms().reduce((s, c) => s + c.main + c.res, 0);
+  const placed = comms().reduce((s, c) => s + homeMembers(c.id).length, 0);
+  let h = `<p class="lede">لجان ${PH[phase]} الثابتة نقطة البداية لجدول كل يوم. فيها <b>${AR(placed)}</b> من <b>${AR(need)}</b> مقعدًا مشغولًا، و<b>${AR(homeMembers(SPARE).length)}</b> في الاحتياط العام، و<b>${AR(homeMembers(ABSENT).length)}</b> معتذرون.</p><div class="grid">`;
+  h += comms().map(c => card(c, 'home')).join('');
   h += listCard('احتياط عام', 'متاحون للتبديل وتغطية الغياب', homeMembers(SPARE), 'home');
   h += listCard('معتذر / غائب', 'لا يدخلون أي توزيع', homeMembers(ABSENT), 'home');
   return h + '</div>';
@@ -490,16 +555,49 @@ function vTeachers() {
   return h + (list.length ? '' : '<p class="foot">لا نتائج</p>');
 }
 
-function vInspection() {
-  const I = D.inspection, g = I[phase];
-  let h = `<div class="tools"><div class="seg">
-    <button data-p="out" aria-pressed="${phase === 'out'}">خارج الجدول</button>
-    <button data-p="in" aria-pressed="${phase === 'in'}">داخل الجدول</button></div></div>
-    <div class="grid"><section class="card"><h2><span>رئيس لجنة التفتيش<small>متنقل على جميع اللجان</small></span></h2>
-    <div class="sec"><div class="chips"><span class="chip">${esc(I.head)}</span></div></div></section>`;
-  g.forEach((x, i) => h += `<section class="card"><h2><span class="num">${AR(i + 1)}</span><span>${esc(x.c)}<small>${AR(x.names.length)} أعضاء</small></span></h2>
-    <div class="sec"><div class="chips">${x.names.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></div></section>`);
-  return h + '</div>';
+/* structure page, kroki style: org chart, heads, sub-rooms, inspection, secret room, rapid intervention, control */
+const byRole = re => Object.keys(D.roles).filter(n => re.test(D.roles[n]));
+// committees sharing an official number (same hall and heads) show as one, like the school's kroki
+const groups = () => { const m = new Map(); comms().forEach(c => { const k = c.no || c.id; m.has(k) ? m.get(k).push(c) : m.set(k, [c]) }); return [...m.values()] };
+const gname = g => g.map(c => c.name).join(' + '), gstud = g => g.reduce((s, c) => s + (c.students || 0), 0);
+const nb = (n, lbl) => `<div class="nb">${lbl ? `<small>${lbl}</small>` : ''}أ. ${esc(n)}</div>`;
+function slides() {
+  const C = comms(), I = D.inspection, g = I[phase], m = D.meta || {};
+  const team = (head, mem, hl, ml) => `<div class="org">${head.map(n => nb(n, hl)).join('')}</div>${mem.length ? `<h3 class="dept" style="text-align:center">${ml}</h3><div class="mem">${mem.map(n => nb(n)).join('')}</div>` : ''}`;
+  const ctl = byRole(/^الكنترول/), sec = byRole(/^الغرفة السرية$/), rap = byRole(/^التدخل السريع$/);
+  const S = [];
+  S.push(['الهيكل التنظيمي للجان', `<div class="org">
+    ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
+    ${m.vices ? `<div class="vices">${m.vices.map(n => `<div class="nb"><small>نائب رئيس اللجان</small>${n.startsWith('د.') ? esc(n) : 'أ. ' + esc(n)}</div>`).join('')}</div><div class="stem"></div>` : ''}
+    <div class="branches">${groups().map(g => `<div class="oval">اللجنة ${g[0].no || ''}: ${esc(gname(g))}<small>أ. ${esc(g[0].head)}</small></div>`).join('')}
+      <div class="oval">الغرفة السرية<small>${byRole(/رئيس الغرفة السرية/).map(n => 'أ. ' + esc(n)).join('، ')}</small></div>
+      <div class="oval">التدخل السريع<small>${byRole(/رئيس التدخل السريع/).map(n => 'أ. ' + esc(n)).join('، ')}</small></div>
+      <div class="oval">لجنة التفتيش<small>أ. ${esc(I.head)}</small></div>
+      <div class="oval">الكنترول<small>${byRole(/^رئيس الكنترول/).map(n => 'أ. ' + esc(n)).join('، ')}</small></div></div></div>`]);
+  S.push(['رؤساء اللجان ونوابهم', groups().map(g => `<div class="brk"><div class="cbox"><b>اللجنة ${g[0].no || ''}</b>${esc(gname(g))}<small>${esc(g[0].place)}${gstud(g) ? `، ${AR(gstud(g))} طالبًا` : ''}</small></div>
+    <div class="names">${nb(g[0].head, 'رئيس اللجنة')}${deps(g[0]).map(n => nb(n, 'نائب')).join('')}</div></div>`).join('')]);
+  S.push(['توزيع الفرعيات', C.map(c => `<div class="subrow"><h3>اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}<span>${c.subs ? `${AR(c.subs.length)} فرعيات، ${AR(c.subs.reduce((a, b) => a + b, 0))} طالبًا` : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا و${AR(c.res)} احتياط</span></h3>
+    ${c.subs ? `<div class="subs">${c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('')}</div>` : ''}
+    ${c.id === 'c12' ? '<p class="note" style="padding:0 8px 8px">عدد الطلاب في كل فصل تقريبي ويحتاج تأكيد.</p>' : ''}</div>`).join('')]);
+  S.push([`لجنة التفتيش، ${PH[phase]}`, `<div class="org">${nb(I.head, 'رئيس لجنة التفتيش، متنقل على جميع اللجان')}</div>` +
+    g.map(x => `<div class="brk"><div class="cbox"><b>${esc(x.c)}</b><small>${AR(x.names.length)} أعضاء</small></div><div class="names">${x.names.map(n => nb(n)).join('')}</div></div>`).join('')]);
+  S.push(['الغرفة السرية', team(byRole(/رئيس الغرفة السرية/), sec, 'رئيس الغرفة', 'الأعضاء')]);
+  S.push(['فريق التدخل السريع', team(byRole(/رئيس التدخل السريع/), rap, 'رئيس الفريق', 'الأعضاء')]);
+  S.push(['الكنترول', `<div class="org"><div class="vices">${byRole(/^رئيس الكنترول/).map(n => nb(n, 'رئيس الكنترول')).join('')}${byRole(/^نائب رئيس الكنترول/).map(n => nb(n, 'نائب رئيس الكنترول')).join('')}</div></div>
+    <h3 class="dept" style="text-align:center">الأعضاء</h3><div class="mem">${ctl.map(n => nb(n, (D.roles[n].match(/\((.+)\)/) || [])[1] || 'عضو')).join('')}</div>`]);
+  return S;
+}
+function vStructure() {
+  return `<div class="actions" style="margin-top:14px"><button class="btn main" data-act="printK">طباعة الهيكل، صفحة لكل قسم</button></div>` +
+    slides().map(([t, b]) => `<section class="slide" aria-labelledby="sl-${esc(t)}"><h2 class="ribbon" id="sl-${esc(t)}">${t}</h2><p class="sub-t">${PH[phase]}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</p>${b}</section>`).join('') +
+    '<p class="note">توزيع الملاحظين على اللجان يتغير يوميًا، وتجده في «جدول اليوم» و«اللجان الثابتة».</p>';
+}
+function printStructure() {
+  $('#print').innerHTML = slides().map(([t, b]) => `<section class="pg land">
+    <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
+    <div class="tt"><h1>${t}</h1><span>اختبارات ${PH[phase]}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>${b}
+    <div class="ft">رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}<br>«الدوغة... نصنع الأثر»</div></section>`).join('');
+  setTimeout(print, 50);
 }
 
 // Hidden by design: opened from the menu only
@@ -519,17 +617,17 @@ function vDetails() {
 
 /* ---------- print: one page per committee ---------- */
 function printDay(e) {
-  const d = D.days[e.id], insp = D.inspection.out;
+  const d = D.days[e.id], insp = D.inspection[e.phase || 'out'];
   const row = (n, i, t) => `<tr class="${t === 'r' ? 'r' : ''}"><td class="c">${AR(i)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td class="c" style="width:70px">${t === 'm' ? 'أساسي' : 'احتياط'}</td><td style="width:120px"></td></tr>`;
   $('#print').innerHTML = D.committees.filter(c => e.comms.includes(c.id)).map(c => {
-    const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp);
+    const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp), pe = e.per?.[c.id];
     return `<section class="pg">
       <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
-      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات خارج الجدول، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات ${PH[e.phase || 'out']}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
       <div class="box"><div class="hd">اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}</div>
-        <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.subject)}</b><small>المادة</small></div>
-        <div><b>٨:٠٠ – ٩:١٥</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
-        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${c.deps.length > 1 ? 'النواب' : 'النائب'}:</b> ${c.deps.map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
+        <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(pe ? pe.s : e.subject)}</b><small>المادة</small></div>
+        <div><b>٨:٠٠ – ${pe ? esc(pe.end) : '٩:١٥'}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
+        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
       <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. علي إسماعيل إتش</span></div>
@@ -548,7 +646,7 @@ function openSheet(n, ctx) {
   if (day && D.days[ctx].why?.[n]) h += `<p>${esc(D.days[ctx].why[n])}</p>`;
   if (locked) { $('#sheetBody').innerHTML = h + '<p>الجدول معتمد. ألغِ الاعتماد لتعديله.</p>'; return sheet.showModal() }
   const isCorr = day && e.teachers.includes(n);
-  D.committees.filter(c => !day || e.comms.includes(c.id)).forEach(c => {
+  comms().filter(c => !day || e.comms.includes(c.id)).forEach(c => {
     const cnt = t => day ? inMap(ctx, c.id, t).length : homeMembers(c.id, t).length, dis = banned(n, c.id) || isCorr ? 'disabled' : '';
     h += `<div class="opt"><span>${esc(c.name)}<small>${banned(n, c.id) ? 'ممنوع: قرابة في الصف' : `أساسي ${AR(cnt('m'))}/${AR(c.main)}${c.res ? `، احتياط ${AR(cnt('r'))}/${AR(c.res)}` : ''}`}</small></span>
       <button class="btn ${a.c === c.id && a.t === 'm' ? 'on' : ''}" data-mv="${c.id}|m" ${dis}>أساسي</button>
@@ -602,10 +700,11 @@ document.addEventListener('click', e => {
     if (a === 'approve') { const s = stamp(); Object.assign(D.days[ex.id], { approved: true, approvedBy: s.by, approvedAt: s.at }); queueSave(`اعتماد ${ex.day}`) }
     if (a === 'unapprove') { const s = stamp(); Object.assign(D.days[ex.id], { approved: false, approvedBy: null, approvedAt: null, editBy: s.by, editAt: s.at }); queueSave(`إلغاء اعتماد ${ex.day}`) }
     if (a === 'print') return printDay(ex);
+    if (a === 'printK') return printStructure();
     render();
   }
   else if (b.dataset.f) { filter = b.dataset.f; render() }
-  else if (b.dataset.p) { phase = b.dataset.p; render() }
+  else if (b.dataset.ph) { phase = b.dataset.ph; LSset('pt_phase', phase); dayId = firstDay(); render() }
   else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); move(sb.n, c, t, sb.ctx) }
   else if (b.dataset.pin) { const a = mapOf(sb.ctx)[sb.n]; a.pin = !a.pin; if (!a.pin) delete a.pin; if (sb.ctx !== 'home') { const s = stamp(); D.days[sb.ctx].editBy = s.by; D.days[sb.ctx].editAt = s.at } sheet.close(); queueSave(`${a.pin ? 'تثبيت' : 'إلغاء تثبيت'} ${sb.n}`); render() }
   else if (b.dataset.pick) { const [n, c, t, ctx] = b.dataset.pick.split('|'); sheet.close(); move(n, c, t, ctx) }
@@ -616,7 +715,7 @@ $('#menuBtn').onclick = () => D ? openMenu() : null;
 
 /* ---------- setup ---------- */
 function vSetup(err) {
-  $('#tabs').hidden = true; setSync('غير متصل');
+  $('#tabs').hidden = true; $('#phaseSw').hidden = true; setSync('غير متصل');
   $('#app').innerHTML = `<div class="setup"><h2 style="margin:0;color:var(--primary)">ربط هذا الجهاز</h2>
     ${err ? `<p style="color:var(--warn)">${esc(err)}</p>` : ''}
     <ol><li>افتح صفحة إنشاء رمز دخول جديد في GitHub من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">هنا</a>.</li>
