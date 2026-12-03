@@ -644,6 +644,8 @@ function vDetails() {
 }
 
 /* ---------- print: one page per committee ---------- */
+// special committee has students of several grades: it runs until the day's latest end time
+const lastEnd = e => { const k = t => t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).padStart(5, '0'); return Object.values(e.per).map(x => x.end).sort((a, b) => k(a).localeCompare(k(b))).pop() };
 function printDay(e) {
   const d = D.days[e.id], insp = D.inspection[e.phase || 'out'];
   const row = (n, i, t) => `<tr class="${t === 'r' ? 'r' : ''}"><td class="c">${AR(i)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td class="c" style="width:70px">${t === 'm' ? 'أساسي' : 'احتياط'}</td><td style="width:120px"></td></tr>`;
@@ -654,7 +656,7 @@ function printDay(e) {
       <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>اختبارات ${PH[e.phase || 'out']}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
       <div class="box"><div class="hd">اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}</div>
         <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(pe ? pe.s : e.subject)}</b><small>المادة</small></div>
-        <div><b>٨:٠٠ – ${pe ? esc(pe.end) : '٩:١٥'}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
+        <div><b>٨:٠٠ – ${esc(pe ? pe.end : e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
         <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}${g ? `<br><b>التفتيش:</b> ${g.names.map(x => 'أ. ' + esc(x)).join('، ')}` : ''}</div></div>
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
