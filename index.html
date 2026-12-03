@@ -32,7 +32,7 @@ header{background:var(--primary);color:#fff;padding:12px 16px;position:sticky;to
 header .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
 header img{width:44px;height:44px;background:#fff;border-radius:10px;padding:3px}
 header h1{font-size:19px;margin:0;font-weight:700;line-height:1.3}
-header small{display:block;font-size:13px;opacity:.85;font-weight:400}
+header small{display:block;font-size:13px;opacity:.85;font-weight:400;white-space:nowrap}
 header .sp{flex:1}
 #sync{font-size:12px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;white-space:nowrap}
 #sync.err{background:var(--warn)}
@@ -44,52 +44,66 @@ header .sp{flex:1}
 .phase button{flex:1;border:0;background:none;color:#fff;font-family:var(--ui);font-weight:600;font-size:15px;padding:7px;border-radius:9px;min-height:40px}
 .phase button[aria-pressed=true]{background:#fff;color:var(--primary)}
 
-/* structure page: kroki-style sheets in the school theme; the same markup prints one sheet per A4 landscape page */
-.paper{background:#fff;border:1px solid var(--line);border-radius:6px;margin:16px 0;padding:5px}
-.paper>.in{border:2px solid var(--primary);border-radius:4px;padding:12px 12px 8px;position:relative}
-.paper>.in::before{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:2px;pointer-events:none}
-.phd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-family:var(--ui);font-size:11.5px;line-height:1.5}
-.phd .l{text-align:left}
-.phd img{width:46px}
-.ptitle{display:block;width:max-content;max-width:100%;margin:10px auto 2px;background:var(--primary);color:#fff;border-radius:14px;padding:6px 26px 8px;font-size:20px;line-height:1.4;text-align:center;box-shadow:inset 0 -4px 0 var(--sage)}
-.paper .sub-t{text-align:center;color:var(--muted);font-family:var(--ui);font-size:12.5px;margin:4px 0 12px}
-.pfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:12px;padding-top:6px;font-family:var(--ui);font-size:12px;color:var(--muted)}
+/* structure page: clean sheets in the school theme; the same markup prints one sheet per A4 landscape page */
+.paper{background:#fff;border:1px solid var(--line);border-radius:10px;margin:16px 0;padding:16px;font-family:var(--ui)}
+.paper>.in{display:flex;flex-direction:column}
+.phd{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:3px solid var(--primary)}
+.phd img{width:46px;flex:none}
+.phd .s{line-height:1.45}
+.phd .s b{display:block;font-size:17px;color:var(--primary)}
+.phd .s span,.phd .l{font-size:12px;color:var(--muted)}
+.phd .l{margin-inline-start:auto;text-align:left;line-height:1.5}
+@media(max-width:759px){.phd .l{display:none}}
+.ptitle{display:flex;align-items:center;gap:14px;margin:16px 0 14px;font-size:26px;line-height:1.3;color:var(--primary)}
+.ptitle::after{content:"";flex:1;height:1px;background:var(--line)}
+.pfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:8px;font-size:12px;color:var(--muted)}
 .pfoot b{color:var(--ink);font-weight:600}
-.nb{border:2px solid var(--primary);border-radius:12px;background:var(--bg);padding:6px 12px;font-weight:700;text-align:center}
-.nb small{display:block;font-family:var(--ui);font-weight:500;font-size:12px;color:var(--muted)}
-.oval-l{display:inline-block;border-radius:50%;background:var(--tint);border:2px solid var(--sage);padding:8px 20px;color:var(--primary);font-weight:700;white-space:nowrap}
-.rolepair{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-.org{display:grid;gap:10px;justify-items:center}
-.org .chief{font-size:19px;padding:8px 22px;background:var(--primary);color:#fff;border-color:var(--primary)}
-.org .chief small{color:#dfeceb}
+.nb{background:var(--tint);border-inline-start:4px solid var(--sage);border-radius:8px;padding:6px 12px;font-weight:600;font-size:15px;text-align:start;color:var(--ink)}
+.nb small{display:block;font-weight:500;font-size:11.5px;color:var(--sage)}
+.nb.hd{border-color:var(--primary)}
+.nb.hd small{color:var(--primary);font-weight:600}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.org{display:grid;justify-items:center}
+.org .chief{background:var(--primary);color:#fff;border:0;font-size:18px;padding:8px 22px;text-align:center}
+.org .chief small{color:#d7e8e5}
 .org .vices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.org .stem{width:3px;height:14px;background:var(--sage)}
-.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;width:100%;margin-top:4px}
-.oval{border-radius:999px;background:var(--tint);border:2px solid var(--sage);padding:7px 12px;text-align:center;font-weight:700;color:var(--primary)}
-.oval small{display:block;font-family:var(--ui);font-weight:500;font-size:12px;color:var(--ink)}
-.brk{display:grid;grid-template-columns:minmax(118px,36%) 1fr;align-items:center;margin:12px 0}
-.cbox{border:2px dashed var(--sage);border-radius:14px;background:var(--bg);padding:10px 8px;text-align:center;line-height:1.45}
-.cbox b{display:block;color:var(--primary);font-size:17px}
-.cbox small{display:block;font-family:var(--ui);font-size:12px;color:var(--muted)}
-.brk .names{display:grid;gap:6px;border-inline-start:3px solid var(--sage);margin-inline-start:14px;padding-inline-start:12px}
-.brk .names .nb{position:relative}
-.brk .names .nb::before{content:"";position:absolute;inset-inline-start:-17px;top:50%;width:14px;border-top:3px solid var(--sage)}
-.subrow{border:2px solid var(--primary);border-radius:10px;overflow:hidden;margin:10px 0}
-.subrow h3{margin:0;background:var(--tint);color:var(--primary);font-size:15px;padding:5px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--primary)}
-.subrow h3 span{font-family:var(--ui);font-size:12.5px;color:var(--ink);font-weight:600}
-.subs{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
-.sub{border:1px solid var(--line);border-radius:8px;min-width:64px;padding:2px 6px;text-align:center}
-.sub b{display:block;font-size:18px;color:var(--primary);line-height:1.3}
-.sub small{font-family:var(--ui);font-size:11px;color:var(--muted)}
-.kt{margin:10px 0}
-.kcap{background:var(--sage);color:#fff;font-weight:700;text-align:center;padding:5px;border:2px solid var(--primary);border-bottom:0;border-radius:8px 8px 0 0}
-.ktables{display:grid;gap:0 10px}
-@media(min-width:760px){.ktables{grid-template-columns:1fr 1fr}}
-.ktable{width:100%;border-collapse:collapse;border:2px solid var(--primary)}
-.ktable th{background:var(--tint);color:var(--primary);border:1px solid var(--primary);padding:3px 6px;font-family:var(--ui);font-size:12.5px}
-.ktable td{border:1px solid var(--line);padding:3px 8px;font-size:15px}
-.ktable td.c{text-align:center;width:30px;font-family:var(--ui);font-size:13px}
-.paper .note{text-align:center}
+.org .vices .nb{text-align:center}
+.org .stem{width:2px;height:16px;background:var(--sage)}
+.tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%;position:relative}
+.br{background:#fff;border:1px solid var(--line);border-top:4px solid var(--sage);border-radius:8px;padding:8px;text-align:center;position:relative;font-size:14px}
+.br.cm{border-top-color:var(--primary)}
+.br b{display:block;color:var(--primary);font-size:15px;line-height:1.35}
+.br small{display:block;color:var(--ink);font-size:12.5px;margin-top:3px}
+.hrow{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .num{width:50px;height:50px;border-radius:10px;background:var(--primary);color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center}
+.hrow .num.t{background:var(--sage)}
+.cinfo{line-height:1.45}
+.cinfo b{display:block;font-size:16px;color:var(--primary)}
+.cinfo small{font-size:12.5px;color:var(--muted)}
+.hrow .people,.hrow .subs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.sub{background:var(--tint);border-radius:8px;min-width:68px;padding:3px 10px;text-align:center}
+.sub b{display:block;font-size:19px;color:var(--primary);line-height:1.3}
+.sub small{font-size:11px;color:var(--muted)}
+.kh{font-size:15px;color:var(--primary);margin:2px 0 6px}
+.ktables{display:grid;gap:0 18px;align-items:start}
+@media(min-width:760px){.ktables.two{grid-template-columns:1fr 1fr}.hrow{grid-template-columns:auto 270px 1fr}.hrow .people,.hrow .subs{grid-column:auto}
+  .tree{grid-template-columns:repeat(var(--n),1fr);padding-top:16px}
+  .tree::before{content:"";position:absolute;top:0;height:2px;background:var(--sage);inset-inline:calc(100% / var(--n) / 2)}
+  .br::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:16px;background:var(--sage)}}
+/* printed sheets are always wide, even when built on a phone */
+.pg.land .org{flex:1;align-content:center;gap:0}.pg.land .org .chief{font-size:22px;padding:10px 30px}.pg.land .org .vices .nb{font-size:17px}
+.pg.land .br{padding:14px 8px}.pg.land .br b{font-size:17px}.pg.land .br small{font-size:14px}
+.pg.land .ktables.two{grid-template-columns:1fr 1fr}.pg.land .hrow{grid-template-columns:auto 270px 1fr}.pg.land .hrow .people,.pg.land .hrow .subs{grid-column:auto}
+.pg.land .tree{grid-template-columns:repeat(var(--n),1fr);padding-top:16px}
+.pg.land .tree::before{content:"";position:absolute;top:0;height:2px;background:var(--sage);inset-inline:calc(100% / var(--n) / 2)}
+.pg.land .br::before{content:"";position:absolute;top:-20px;left:50%;width:2px;height:16px;background:var(--sage)}
+.ktable{width:100%;border-collapse:collapse;font-size:14px}
+.ktable th{background:var(--primary);color:#fff;font-weight:600;font-size:12.5px;padding:5px 8px;text-align:start}
+.ktable td{border-bottom:1px solid var(--line);padding:4px 8px}
+.ktable tbody tr:nth-child(even) td{background:#f4f9f8}
+.ktable .c{width:30px;text-align:center;color:var(--muted)}
+.paper .note{font-size:12px;color:var(--muted);margin:8px 0 0}
 
 /* tabs (bottom on phone) */
 nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
@@ -99,12 +113,13 @@ nav button[aria-current=true]{color:var(--primary);box-shadow:inset 0 3px 0 var(
 @media(min-width:760px){nav{position:static;max-width:980px;margin:12px auto 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}}
 
 /* day picker + banner */
-.days{display:flex;gap:8px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
-.days button{flex:none;border:2px solid transparent;background:var(--tbg);color:var(--tc);border-radius:14px;padding:8px 14px 9px;text-align:start;line-height:1.3;min-width:132px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 10px}
+.days .dh{text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.days button{border:2px solid transparent;background:var(--tbg);color:var(--tc);border-radius:12px;padding:6px 2px 7px;text-align:center;line-height:1.25;min-height:58px;font-family:inherit}
 .days button b{display:block;font-size:17px}
-.days button span{display:block;font-size:15px;font-weight:600}
-.days button small{display:block;font-size:12.5px;margin-top:3px}
+.days button small{display:block;font-size:12px;margin-top:2px;font-weight:600}
 .days button[aria-pressed=true]{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc)}
+.days .no{border:1px dashed var(--line);border-radius:12px;color:var(--field);display:grid;place-items:center;font-size:13px;min-height:58px}
 .t-violet{--tc:var(--violet);--tbg:var(--violetbg)} .t-blue{--tc:var(--blue);--tbg:var(--bluebg)}
 .t-green{--tc:var(--green);--tbg:var(--greenbg)} .t-amber{--tc:var(--amber);--tbg:var(--amberbg)}
 .banner{background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--tc,var(--primary));border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
@@ -159,6 +174,20 @@ header :focus-visible{outline-color:#fff}
 .row:disabled{opacity:.8;cursor:default}
 
 /* details table */
+.best{display:grid;gap:8px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:var(--tint);border:2px solid var(--sage);border-radius:12px;padding:10px 14px;min-height:54px;text-align:start;font-family:inherit;font-size:16px;color:var(--ink)}
+.pick small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.sh input[type=search]{width:100%;border:1px solid var(--field);border-radius:10px;padding:10px;margin:14px 0 8px;font-size:16px;font-family:inherit}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:start;font-family:inherit;font-size:14px;min-height:48px;line-height:1.3;color:var(--ink)}
+.pc[hidden]{display:none}
+.pc small{display:block;color:var(--muted);font-size:11.5px}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;color:var(--primary);font-weight:600;padding:8px 0}
+#toast{position:fixed;inset-inline:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:15px;max-width:540px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast button{margin-inline-start:auto;background:none;border:1px solid #fff;color:#fff;border-radius:8px;padding:6px 14px;min-height:40px;font-family:inherit;font-size:15px;flex:none}
+/* details table */
 .tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14.5px}
 .tbl th{background:var(--primary);color:#fff;font-weight:600;padding:8px 6px}
 .tbl td{border-top:1px solid var(--tint);padding:6px;text-align:center}
@@ -205,52 +234,32 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:no-preference){.tour-on{transition:box-shadow .2s}}
 
 /* print: one A4 page per committee */
-#print,#pbar{display:none}
-/* print preview: phones block print() unless it runs straight from a tap, so the pages show first with their own print button */
-body.preview header,body.preview nav,body.preview #app{display:none}
-body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-items:center;flex-wrap:wrap;background:var(--primary);color:#fff;padding:10px 12px}
-#pbar b{flex:1 1 100%;font-size:17px}
-#pbar .btn{flex:1}
-#pbar p{flex:1 1 100%;margin:0;font-family:var(--ui);font-size:12.5px;color:#dfeceb}
-/* screen only: iPhone printing draws pages inside a scroll box as blank */
-@media screen{
-  body.preview #print{display:block;max-width:980px;margin:0 auto;padding:10px}
-  body.preview .pg{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 14px}
-  body.preview .pg.land{padding:4px}
-}
-/* PDF capture: each page laid out at A4 pixel width (96dpi) before it is drawn to an image */
-#print.pdfmode .pg{width:794px;min-height:1123px;padding:45px;background:#fff;border:0;border-radius:0;margin:0;font-size:13pt}
-#print.pdfmode .pg.land{width:1123px;min-height:794px;padding:34px;font-size:12pt}
-#print.pdfmode .pg.land .paper>.in{min-height:724px}
+#print{display:none}
+/* PDF pages are laid out at A4 pixel width (96dpi) in a hidden box, then drawn to images */
+#pdfbox{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+#pdfbox .pg{width:794px;min-height:1123px;padding:45px;background:#fff;font-size:13pt}
+#pdfbox .pg.land{width:1123px;min-height:794px;padding:34px;font-size:12pt}
+#pdfbox .pg.land .paper>.in{min-height:726px}
 /* iPhone (WebKit) draws Naskh words at uneven heights in the PDF image; the UI font stays level */
-#print.pdfmode .pg,#print.pdfmode .pg *{font-family:var(--ui)!important}
-#pbusy{position:fixed;inset:0;z-index:9;background:rgba(36,82,78,.92);color:#fff;display:none;place-items:center;font-family:var(--ui);font-size:18px;text-align:center;padding:20px}
+#pdfbox .pg,#pdfbox .pg *{font-family:var(--ui)!important}
+#pbusy{position:fixed;inset:0;z-index:9;background:var(--primary);color:#fff;display:none;place-items:center;font-family:var(--ui);font-size:18px;text-align:center;padding:24px}
 #pbusy.on{display:grid}
+#pbusy .btn{display:block;width:100%;min-width:260px;margin-top:10px;font-size:17px;min-height:50px}
+#pbusy .btn.main{background:#fff;color:var(--primary);border-color:#fff}
+#pbusy .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 @page{size:A4;margin:12mm}
 @media print{
   body{background:#fff}
-  header,nav,#app,dialog,#pbar,#pbusy{display:none!important}
+  header,nav,#app,dialog,#pbusy,#toast,#pdfbox{display:none!important}
   #print{display:block}
   .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg:last-child{break-after:auto}
   .pg.land{page:land;font-size:12pt}
 }
 @page land{size:A4 landscape;margin:10mm}
-.pg.land .paper{margin:0;border:0;padding:0}
-.pg.land .paper>.in{min-height:186mm;display:flex;flex-direction:column}
+.pg.land .paper{margin:0;border:0;padding:0;border-radius:0}
+.pg.land .paper>.in{min-height:186mm}
 .pg.land .pfoot{margin-top:auto}
-.pg.land .ktables{grid-template-columns:1fr 1fr}
-.pg.land .ktable td{font-size:11pt;padding:1px 6px}
-.pg.land .ktable th{font-size:10pt;padding:1px 6px}
-.pg.land .nb{padding:2px 8px;font-size:11pt;border-width:1px}
-.pg.land .brk{margin:5px 0;grid-template-columns:30% 1fr}
-.pg.land .brk .names{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.pg.land .brk .names .nb::before{display:none}
-.pg.land .rolepair{margin:4px 0}
-.pg.land .oval-l{padding:3px 14px}
-.pg.land .subrow{margin:5px 0}
-.pg.land .subs{padding:4px;gap:4px}
-.pg.land .sub b{font-size:13pt}
 .pg .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:6px}
 .pg .ph .r{font-size:11pt;line-height:1.5}
 .pg .ph img{width:62px}
@@ -287,15 +296,13 @@ body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-it
 <nav id="tabs" aria-label="أقسام الموقع" hidden>
   <button data-v="d" aria-current="true">جدول اليوم</button>
   <button data-v="c">اللجان الثابتة</button>
-  <button data-v="k">الهيكل</button>
   <button data-v="t">المعلمون</button>
 </nav>
 
 <main class="wrap" id="app"></main>
-<div id="pbar" role="region" aria-label="معاينة الطباعة"><b id="pbarT">معاينة الطباعة</b>
-  <button class="btn main" id="pPdf" style="background:#fff;color:var(--primary)">تنزيل PDF</button><button class="btn" id="pGo" style="background:transparent;color:#fff;border-color:#fff">طباعة</button><button class="btn" id="pBack" style="background:transparent;color:#fff;border-color:#fff">رجوع</button>
-  <p>على الجوال استخدم «تنزيل PDF»، ثم اطبع الملف أو أرسله من شاشة المشاركة.</p></div>
 <div id="pbusy" role="status" aria-live="polite"></div>
+<div id="pdfbox" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button id="toastU">تراجع</button></div>
 <div id="print"></div>
 
 <dialog id="sheet"><div class="sh" id="sheetBody"></div></dialog>
@@ -362,11 +369,11 @@ function askName(change) {
 const TOUR = [
   [null, 'أهلًا بك', 'هذا الموقع ينظّم لجان الاختبارات، ويوزّع الملاحظين كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا.'],
   ['#phaseSw', 'خارج الجدول وداخل الجدول', 'كل فترة صفحة مستقلة لها أيامها ولجانها الثابتة. داخل الجدول بلا لجنة الثاني عشر.'],
-  ['.days', 'أيام الاختبارات', 'اختر اليوم من هنا. تحت كل يوم حالته: لم يوزَّع، مسودة، أو معتمد.'],
-  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». بعد الاعتماد تقدر تطبع كل لجنة في صفحة.'],
-  ['.grid .card:not(.off) .sec', 'تعديل اسم', 'اضغط أي اسم لنقله للجنة ثانية أو للاحتياط. النقل اليدوي يتثبّت 📌 ويبقى إذا أعدت التوزيع.'],
+  ['.days', 'أيام الاختبارات', 'كل أسبوع في صف. اختر اليوم، وتحت التاريخ حالته: لم يوزَّع، مسودة، أو معتمد.'],
+  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة.'],
+  ['.grid .card:not(.off) .sec', 'استبدال اسم', 'اضغط أي اسم: تظهر أفضل البدائل، وضغطة وحدة تبدّل. يظهر زر «تراجع» لثوانٍ إذا غيرت رأيك، والتبديل اليدوي يتثبّت 📌 عند إعادة التوزيع.'],
   ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
-  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والهيكل يعرض رؤساء اللجان والفرعيات والتفتيش والغرفة السرية والتدخل السريع والكنترول، والمعلمون للبحث والقرابة.'],
+  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة.'],
   ['#menuBtn', 'القائمة', 'فيها تفاصيل التوزيع والإحصائية، وتغيير اسمك، وإعادة هذه الجولة، وتسجيل الخروج.'],
   ['#sync', 'الحفظ', 'كل تعديل ينحفظ تلقائيًا. إذا ظهر «فشل الحفظ» اضغط عليه للمحاولة مرة ثانية.']
 ];
@@ -524,10 +531,10 @@ function planDay(e) {
 function render() {
   $('#tabs').hidden = false; $('#phaseSw').hidden = false;
   document.querySelectorAll('#phaseSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ph === phase));
-  $('#sub').textContent = `${PH[phase]}، الفترة الأولى ٢٠٢٦ / ٢٠٢٧`;
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
-  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, k: vStructure, x: vDetails })[view]();
+  $('#app').innerHTML = ({ d: vDay, c: vHome, t: vTeachers, x: vDetails })[view]();
   $('#app').insertAdjacentHTML('beforeend', '<p class="foot">«الدوغة... نصنع الأثر»</p>');
+  prebuild();
   if (view === 't') { const i = $('#q'); i.value = q; i.oninput = e => { q = e.target.value; const p = i.selectionStart; render(); $('#q').focus(); $('#q').setSelectionRange(p, p) } }
 }
 
@@ -550,19 +557,33 @@ function card(c, ctx, off) {
 }
 const listCard = (title, sub, ns, ctx) => `<section class="card"><h2><span>${title}<small>${sub}</small></span></h2><div class="sec"><div class="chips">${ns.map(n => chip(n, 'res', ctx)).join('') || '<span class="chip empty">لا أحد</span>'}</div></div></section>`;
 
+// exam days as a calendar: one row per week, Sunday to Thursday
+const DOW = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+function dayGrid() {
+  const ex = [...exams()].sort((a, b) => a.id.localeCompare(b.id)); if (!ex.length) return '';
+  const DAY = 864e5, t0 = Date.parse(ex[0].id + 'T00:00:00Z'), start = t0 - new Date(t0).getUTCDay() * DAY, end = Date.parse(ex.at(-1).id + 'T00:00:00Z');
+  let h = DOW.map(x => `<span class="dh" aria-hidden="true">${x}</span>`).join('');
+  for (let w = start; w <= end; w += 7 * DAY) for (let k = 0; k < 5; k++) {
+    const iso = new Date(w + k * DAY).toISOString().slice(0, 10), x = ex.find(e => e.id === iso), s = x && D.days[x.id];
+    const st = s ? (s.approved ? 'معتمد' : 'مسودة') : 'لم يوزَّع';
+    h += x ? `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}" aria-label="${esc(x.day)} ${esc(x.date)}، ${st}"><b>${esc(x.date)}</b><small>${s?.approved ? '✓ ' : ''}${st}</small></button>`
+      : `<span class="no" aria-hidden="true">${AR(+iso.slice(8))}/${AR(+iso.slice(5, 7))}</span>`;
+  }
+  return `<div class="days" role="group" aria-label="أيام الاختبارات">${h}</div>`;
+}
 function vDay() {
   const e = exam(dayId); if (!e) return '<p class="foot">لا يوجد جدول اختبارات.</p>';
   const d = D.days[e.id];
-  let h = `<div class="days">${exams().map(x => { const s = D.days[x.id]; return `<button class="t-${x.tone || 'green'}" data-day="${x.id}" aria-pressed="${x.id === dayId}"><b>${esc(x.day)} ${esc(x.date)}</b><span>${esc(x.subject)}</span><small>${s ? (s.approved ? '✓ معتمد' : 'مسودة') : 'لم يوزَّع بعد'}</small></button>` }).join('')}</div>
-    <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.subject)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
-    <p>يوم ${esc(e.day)} ${esc(e.date)}، ${e.per ? 'من ٨:٠٠، ' + Object.entries(e.per).map(([c, x]) => `${esc(cname(c))}: ${esc(x.s)}`).join('، ') : `من ٨:٠٠ إلى ٩:١٥، ${e.comms.length >= comms().length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}`}</p>
+  let h = `${dayGrid()}
+    <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.day)} ${esc(e.date)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
+    <p>${e.per ? 'من ٨:٠٠، ' + Object.entries(e.per).map(([c, x]) => `${esc(cname(c))}: ${esc(x.s)}`).join('، ') : `${esc(e.subject)}، من ٨:٠٠ إلى ٩:١٥، ${e.comms.length >= comms().length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}`}</p>
     ${d ? `<p class="who">${d.by ? `وزّعه <b>${esc(d.by)}</b> ${esc(when(d.at))}` : 'وُزّع قبل تسجيل الأسماء'}${d.editBy ? `<br>آخر تعديل: <b>${esc(d.editBy)}</b> ${esc(when(d.editAt))}` : ''}${d.approved ? `<br>${d.approvedBy ? `اعتمده <b>${esc(d.approvedBy)}</b> ${esc(when(d.approvedAt))}` : 'اعتُمد قبل تسجيل الأسماء'}` : ''}</p>` : ''}
     <div class="actions">`;
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
   else if (!d.approved) h += `<button class="btn main" data-act="approve">اعتماد الجدول</button><button class="btn" data-act="plan">إعادة التوزيع (يبقى المثبّت)</button><button class="btn" data-act="print">طباعة اللجان</button>`;
   else h += `<button class="btn main" data-act="print">طباعة اللجان</button><button class="btn" data-act="unapprove">إلغاء الاعتماد للتعديل</button>`;
   h += `</div></div>`;
-  if (!d) return h + `<p class="note">التوزيع يمنع معلم المادة من الملاحظة ويحسبه احتياطًا، ويمنع من عنده قرابة في الصف، ويعطي الأساسي والاحتياط بالتساوي حسب الأيام المعتمدة، ويُبقي كل معلم في لجنته الثابتة قدر الإمكان.</p>`;
+  if (!d) return h;
   const ctx = e.id;
   h += '<div class="grid">' + comms().map(c => card(c, ctx, !e.comms.includes(c.id))).join('');
   h += listCard('مصححو المادة', 'لا يلاحظون اليوم ويُحسب لهم احتياط', inMap(ctx, CORR), ctx);
@@ -598,58 +619,55 @@ function vTeachers() {
   return h + (list.length ? '' : '<p class="foot">لا نتائج</p>');
 }
 
-/* structure page, kroki style: org chart, heads, sub-rooms, members per committee, inspection, secret room, rapid intervention, control */
+/* structure sheets for the record (not shown in the site): org chart, heads, sub-rooms, members per committee, inspection, secret room, rapid intervention, control */
 const byRole = re => Object.keys(D.roles).filter(n => re.test(D.roles[n]));
 // committees sharing an official number (same hall and heads) show as one, like the school's kroki
 const groups = () => { const m = new Map(); comms().forEach(c => { const k = c.no || c.id; m.has(k) ? m.get(k).push(c) : m.set(k, [c]) }); return [...m.values()] };
 const gname = g => g.map(c => c.name).join(' + '), gstud = g => g.reduce((s, c) => s + (c.students || 0), 0);
 const fm = n => n.startsWith('د.') ? esc(n) : 'أ. ' + esc(n);
-const nb = (n, lbl) => `<div class="nb">${lbl ? `<small>${lbl}</small>` : ''}${fm(n)}</div>`;
-const rolepair = (lbl, ns) => ns.length ? `<div class="rolepair"><span class="oval-l">${lbl}</span>${ns.map(n => `<div class="nb">${fm(n)}</div>`).join('')}</div>` : '';
-function ktable(cap, rows, col) { // kroki members table, split in two side by side when long
-  const half = Math.ceil(rows.length / 2), parts = rows.length > 6 ? [rows.slice(0, half), rows.slice(half)] : [rows]; let i = 0;
-  return `<div class="kt"><div class="kcap">${cap}</div><div class="ktables">${parts.map(p => `<table class="ktable"><thead><tr><th scope="col">م</th><th scope="col">اسم المعلم</th><th scope="col">${col}</th></tr></thead>
-    <tbody>${p.map(([n, x]) => `<tr><td class="c">${AR(++i)}</td><td>${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`).join('')}</div></div>`;
+const nb = (n, lbl, hd) => `<div class="nb${hd ? ' hd' : ''}">${lbl ? `<small>${lbl}</small>` : ''}${fm(n)}</div>`;
+const roles = (...ps) => `<div class="roles">${ps.map(([lbl, ns, hd]) => ns.map(n => nb(n, lbl, hd)).join('')).join('')}</div>`;
+const hrow = (num, title, info, inner, cls = 'people') => `<div class="hrow">${num}<div class="cinfo"><b>${title}</b><small>${info}</small></div><div class="${cls}">${inner}</div></div>`;
+const numb = (x, t) => `<div class="num${t ? ' t' : ''}" aria-hidden="true">${x}</div>`;
+function ktable(cap, rows, col) { // members table, split in two side by side when long
+  const half = Math.ceil(rows.length / 2), parts = rows.length > 8 ? [rows.slice(0, half), rows.slice(half)] : [rows]; let i = 0;
+  return `<h3 class="kh">${cap}</h3><div class="ktables${parts.length > 1 ? ' two' : ''}">${parts.map(p => `<table class="ktable"><thead><tr><th scope="col" class="c">م</th><th scope="col">اسم المعلم</th><th scope="col">${col}</th></tr></thead>
+    <tbody>${p.map(([n, x]) => `<tr><td class="c">${AR(++i)}</td><td>${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`;
 }
 function slides() {
   const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو';
-  const S = [];
+  const S = [], G = groups(), lead = re => byRole(re).map(fm).join('، ');
+  const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${g[0].no || ''}</b>${esc(gname(g))}<small>${fm(g[0].head)}</small></div>`),
+    ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ['الكنترول', lead(/^رئيس الكنترول/)]]
+      .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
     ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
     ${m.vices ? `<div class="vices">${m.vices.map(n => nb(n, 'نائب رئيس اللجان')).join('')}</div><div class="stem"></div>` : ''}
-    <div class="branches">${groups().map(g => `<div class="oval">اللجنة ${g[0].no || ''}: ${esc(gname(g))}<small>${fm(g[0].head)}</small></div>`).join('')}
-      <div class="oval">الغرفة السرية<small>${byRole(/رئيس الغرفة السرية/).map(fm).join('، ')}</small></div>
-      <div class="oval">التدخل السريع<small>${byRole(/رئيس التدخل السريع/).map(fm).join('، ')}</small></div>
-      <div class="oval">لجنة التفتيش<small>${fm(I.head)}</small></div>
-      <div class="oval">الكنترول<small>${byRole(/^رئيس الكنترول/).map(fm).join('، ')}</small></div></div></div>`]);
-  S.push(['توزيع رؤساء اللجان ونوابهم', groups().map(g => `<div class="brk"><div class="cbox"><b>اللجنة ${g[0].no || ''}</b>${esc(gname(g))}<small>${esc(g[0].place)}${gstud(g) ? `، ${AR(gstud(g))} طالبًا` : ''}</small></div>
-    <div class="names">${nb(g[0].head, 'رئيس اللجنة')}${deps(g[0]).map(n => nb(n, 'نائب')).join('')}</div></div>`).join('')]);
-  S.push(['توزيع الفرعيات', C.map(c => `<div class="subrow"><h3>اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}<span>${c.subs ? `${AR(c.subs.length)} فرعيات، ${AR(c.subs.reduce((a, b) => a + b, 0))} طالبًا` : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا و${AR(c.res)} احتياط</span></h3>
-    ${c.subs ? `<div class="subs">${c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('')}</div>` : ''}
-    </div>`).join('')]);
+    <div class="tree" style="--n:${br.length}">${br.join('')}</div></div>`]);
+  S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(g[0].no || ''), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${AR(gstud(g))} طالبًا` : ''}`,
+    nb(g[0].head, 'رئيس اللجنة', 1) + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
+  S.push(['توزيع الفرعيات', C.map(c => hrow(numb(c.no || ''), esc(c.name), `${esc(c.place)}، ${c.subs ? `${AR(c.subs.length)} فرعيات، ${AR(c.subs.reduce((a, b) => a + b, 0))} طالبًا` : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا و${AR(c.res)} احتياط`,
+    c.subs ? c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('') : '', 'subs')).join('')]);
   C.forEach(c => {
     const rows = [...homeMembers(c.id, 'm').map(n => [n, dept(n)]), ...homeMembers(c.id, 'r').map(n => [n, dept(n) + '، احتياط'])];
-    S.push([`أعضاء اللجنة ${c.no || ''}: ${c.name}`, `${rolepair('رئيس اللجنة', [c.head])}${rolepair(deps(c).length > 1 ? 'النواب' : 'النائب', deps(c))}
-      ${rows.length ? ktable('أسماء الملاحظين', rows, 'القسم') : ''}<p class="note">أسماء الملاحظين من اللجنة الثابتة، وتتغير يوميًا حسب جدول اليوم.</p>`]);
+    S.push([`اللجنة ${c.no || ''}: ${c.name}`, `${roles(['رئيس اللجنة', [c.head], 1], ['نائب', deps(c)])}
+      ${rows.length ? ktable(`الملاحظون (${AR(rows.length)})`, rows, 'القسم') : ''}<p class="note">أسماء الملاحظين من اللجنة الثابتة، وتتغير يوميًا حسب جدول اليوم.</p>`]);
   });
-  S.push([`لجنة التفتيش، ${PH[phase]}`, `${rolepair('رئيس اللجنة', [I.head])}<p class="note" style="margin-top:0">متنقل على جميع اللجان</p>` +
-    I[phase].map(x => `<div class="brk"><div class="cbox"><b>${esc(x.c)}</b><small>${AR(x.names.length)} أعضاء</small></div><div class="names">${x.names.map(n => nb(n)).join('')}</div></div>`).join('')]);
-  S.push(['لجنة الغرفة السرية', rolepair('رئيس اللجنة', byRole(/رئيس الغرفة السرية/)) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
-  S.push(['فريق التدخل السريع', rolepair('رئيس الفريق', byRole(/رئيس التدخل السريع/)) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
-  S.push(['الكنترول', rolepair('رئيس الكنترول', byRole(/^رئيس الكنترول/)) + rolepair('نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)) +
+  S.push([`لجنة التفتيش، ${PH[phase]}`, `${roles(['رئيس اللجنة، متنقل على جميع اللجان', [I.head], 1])}` +
+    I[phase].map(x => hrow(numb(AR(x.names.length), 1), esc(x.c), `${AR(x.names.length)} أعضاء`, x.names.map(n => nb(n)).join(''))).join('')]);
+  S.push(['لجنة الغرفة السرية', roles(['رئيس اللجنة', byRole(/رئيس الغرفة السرية/), 1]) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
+  S.push(['فريق التدخل السريع', roles(['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
+  S.push(['الكنترول', roles(['رئيس الكنترول', byRole(/^رئيس الكنترول/), 1], ['نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)]) +
     ktable('أعضاء الكنترول', byRole(/^الكنترول/).map(n => [n, sub(n)]), 'المهمة')]);
   return S;
 }
-const paper = (t, b) => `<section class="paper" aria-label="${esc(t)}"><div class="in">
-  <div class="phd"><div>دولة الكويت، وزارة التربية<br>منطقة الفروانية التعليمية</div><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="l">ثانوية الدوغة للبنين<br>اختبارات ${PH[phase]}</div></div>
-  <h2 class="ptitle">${esc(t)}</h2><p class="sub-t">الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧</p>${b}
-  <div class="pfoot"><span>رئيس اللجان: <b>أ. ${esc((D.meta || {}).chief || '')}</b></span><span>«الدوغة... نصنع الأثر»</span></div></div></section>`;
-function vStructure() {
-  return `<div class="actions" style="margin-top:14px"><button class="btn main" data-act="printK">طباعة الهيكل، صفحة لكل قسم</button></div>` + slides().map(([t, b]) => paper(t, b)).join('');
-}
+const paper = (t, b, i, n) => `<section class="paper" aria-label="${esc(t)}"><div class="in">
+  <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div><div class="l">اختبارات ${PH[phase]}<br>الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧</div></div>
+  <h2 class="ptitle">${esc(t)}</h2>${b}
+  <div class="pfoot"><span>رئيس اللجان: <b>أ. ${esc((D.meta || {}).chief || '')}</b></span><span>صفحة ${AR(i + 1)} من ${AR(n)}</span><span>«الدوغة... نصنع الأثر»</span></div></div></section>`;
 function printStructure() {
-  $('#print').innerHTML = slides().map(([t, b]) => `<div class="pg land">${paper(t, b)}</div>`).join('');
-  openPreview(`طباعة الهيكل، ${PH[phase]}`);
+  const S = slides();
+  $('#print').innerHTML = S.map(([t, b], i) => `<div class="pg land">${paper(t, b, i, S.length)}</div>`).join(''); // printed by tools/proctors/record.py
 }
 
 // Hidden by design: opened from the menu only
@@ -670,10 +688,10 @@ function vDetails() {
 /* ---------- print: one page per committee ---------- */
 // special committee has students of several grades: it runs until the day's latest end time
 const lastEnd = e => { const k = t => t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).padStart(5, '0'); return Object.values(e.per).map(x => x.end).sort((a, b) => k(a).localeCompare(k(b))).pop() };
-function printDay(e) {
+function dayPages(e) {
   const d = D.days[e.id], insp = D.inspection[e.phase || 'out'];
   const row = (n, i, t) => `<tr class="${t === 'r' ? 'r' : ''}"><td class="c">${AR(i)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td class="c" style="width:70px">${t === 'm' ? 'أساسي' : 'احتياط'}</td><td style="width:120px"></td></tr>`;
-  $('#print').innerHTML = D.committees.filter(c => e.comms.includes(c.id)).map(c => {
+  return D.committees.filter(c => e.comms.includes(c.id)).map(c => {
     const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), g = insp.find(x => x.c === c.insp), pe = e.per?.[c.id];
     return `<section class="pg">
       <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
@@ -688,44 +706,86 @@ function printDay(e) {
       <div class="ft">${d.approved ? 'جدول معتمد' + (d.approvedBy ? ' من أ. ' + esc(d.approvedBy) : '') : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
     </section>`;
   }).join('');
-  openPreview(`طباعة لجان ${e.day} ${e.date}`);
 }
 
-function openPreview(t) { $('#pbarT').textContent = t; document.body.classList.add('preview'); scrollTo(0, 0); pdfFile = null; $('#pPdf').textContent = 'تنزيل PDF'; $('#pPdf').focus() }
-/* PDF built in the page (pages drawn as images), because phone browsers print web pages blank or not at all */
-let pdfFile = null;
+const touch = matchMedia('(pointer:coarse)').matches;
 const loadJs = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => bad(new Error('تعذّر تحميل أداة PDF، تأكد من الإنترنت.')); document.head.append(x) });
-async function makePdf() {
-  const busy = $('#pbusy'), pages = [...document.querySelectorAll('#print .pg')];
-  busy.classList.add('on'); busy.textContent = 'جارِ تجهيز ملف PDF…';
+async function makePdf(html, name) {
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await document.fonts.ready;
+  const box = $('#pdfbox'); box.innerHTML = html;
   try {
-    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    await document.fonts.ready; $('#print').classList.add('pdfmode');
     let doc = null;
-    for (const [i, pg] of pages.entries()) {
-      busy.textContent = `جارِ تجهيز ملف PDF… صفحة ${AR(i + 1)} من ${AR(pages.length)}`;
+    for (const pg of box.querySelectorAll('.pg')) {
       const land = pg.classList.contains('land'), o = land ? 'l' : 'p', W = land ? 297 : 210, H = land ? 210 : 297;
-      const c = await html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      const c = await html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        onclone: d => d.getElementById('pdfbox').style.cssText = 'position:static;width:auto;height:auto;overflow:visible;opacity:1' });
       doc ? doc.addPage('a4', o) : doc = new jspdf.jsPDF({ orientation: o, unit: 'mm', format: 'a4' });
       const h = Math.min(H, W * c.height / c.width), w = h * c.width / c.height;
       doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, 0, w, h);
     }
-    pdfFile = new File([doc.output('blob')], ($('#pbarT').textContent.replace(/[\/:*?"<>|]/g, '-')) + '.pdf', { type: 'application/pdf' });
-    $('#pPdf').textContent = 'مشاركة أو فتح ملف PDF';
-  } catch (e) { alert(e.message || 'تعذّر تجهيز ملف PDF.') }
-  $('#print').classList.remove('pdfmode'); busy.classList.remove('on');
+    return new File([doc.output('blob')], name.replace(/[\/:*?"<>|]/g, '-') + '.pdf', { type: 'application/pdf' });
+  } finally { box.innerHTML = '' }
 }
-// first tap builds the file; the next tap shares or opens it (sharing needs a fresh tap on phones)
-$('#pPdf').onclick = async () => {
-  if (!pdfFile) return makePdf();
-  if (navigator.canShare?.({ files: [pdfFile] })) { try { return await navigator.share({ files: [pdfFile], title: pdfFile.name }) } catch (e) { if (e.name === 'AbortError') return } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(pdfFile); a.download = pdfFile.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove();
-};
-$('#pGo').onclick = () => print(); // called straight from the tap so phone browsers allow it
-$('#pBack').onclick = () => { document.body.classList.remove('preview'); $('#print').innerHTML = ''; render() };
+// one PDF at a time; a newer day state replaces the older one
+const pre = { key: null, file: null, busy: null };
+const pkey = e => e.id + JSON.stringify(D.days[e.id]);
+function ensurePdf(e) {
+  const k = pkey(e);
+  if (pre.key === k && pre.file) return Promise.resolve(pre.file);
+  if (pre.key === k && pre.busy) return pre.busy;
+  pre.key = k; pre.file = null;
+  const p = pre.busy = (pre.busy || Promise.resolve()).catch(() => {})
+    .then(() => makePdf(dayPages(e), `طباعة لجان ${e.day} ${e.date}`))
+    .then(f => { if (pre.key === k) pre.file = f; return f })
+    .finally(() => { if (pre.busy === p) pre.busy = null });
+  return p;
+}
+let preT = null;
+function prebuild() {
+  clearTimeout(preT);
+  if (!touch) return;
+  preT = setTimeout(() => { const e = exam(dayId); if (view === 'd' && e && D.days[e.id]) ensurePdf(e).catch(() => {}) }, 1500);
+}
+// must run straight from the tap: phones only open the share sheet from a fresh tap
+function sharePdf(f) {
+  if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f], title: f.name }).catch(x => { if (x.name !== 'AbortError') download(f) });
+  download(f);
+}
+const download = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove() };
+function printTap(e) {
+  if (!touch) { $('#print').innerHTML = dayPages(e); return print() }
+  if (pre.key === pkey(e) && pre.file) return sharePdf(pre.file);
+  const bz = $('#pbusy'); bz.innerHTML = '<p>جارِ تجهيز ملف PDF…</p>'; bz.classList.add('on');
+  ensurePdf(e).then(f => {
+    bz.innerHTML = '<div><p>ملف الطباعة جاهز</p><button class="btn main" id="bzGo">طباعة أو مشاركة الملف</button><button class="btn ghost" id="bzX">إلغاء</button></div>';
+    $('#bzGo').onclick = () => { bz.classList.remove('on'); sharePdf(f) }; $('#bzX').onclick = () => bz.classList.remove('on'); $('#bzGo').focus();
+  }).catch(x => { bz.classList.remove('on'); alert(x.message || 'تعذّر تجهيز ملف PDF.') });
+}
+addEventListener('afterprint', () => $('#print').innerHTML = '');
 
 /* ---------- sheets ---------- */
+const norm = s => s.replace(/\s/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+function swapHtml(n, ctx) {
+  const map = mapOf(ctx), a = map[n] || home(n), day = ctx !== 'home', pos = x => map[x] || home(x), S = stats(day ? ctx : null);
+  const load = x => S[x] ? S[x].m + S[x].r : 0;
+  const free = (day ? inMap(ctx, IDLE) : homeMembers(SPARE)).filter(x => !banned(x, a.c)).sort((x, y) => load(x) - load(y) || hash(x + ctx) - hash(y + ctx));
+  const active = comms().filter(c => !day || exam(ctx).comms.includes(c.id)).map(c => c.id);
+  const seated = Object.keys(map).filter(x => x !== n && !isRole(x) && active.includes(pos(x).c) && !(pos(x).c === a.c && pos(x).t === a.t) && !banned(x, a.c) && !banned(n, pos(x).c));
+  const pc = (x, sub) => `<button class="pc" data-with="${esc(x)}" data-q="${esc(norm(x + dept(x)))}">${esc(x)}<small>${sub}</small></button>`;
+  return `<h3 class="dept">أفضل بديل${day ? ' (بدون مهمة اليوم، الأقل مهامًا)' : ''}</h3>
+    <div class="best">${free.slice(0, 3).map(x => `<button class="pick" data-with="${esc(x)}"><b>${esc(x)}</b><small>${esc(dept(x))}، ${AR(load(x))} مهام</small></button>`).join('') || '<p class="note">لا يوجد أحد متاح، اختر من القائمة للتبديل.</p>'}</div>
+    <input type="search" id="sq" placeholder="ابحث عن اسم آخر" aria-label="ابحث عن بديل">
+    <div class="plist" id="plist">${free.slice(3).map(x => pc(x, esc(dept(x)))).join('')}${seated.map(x => pc(x, `تبديل مع ${esc(cname(pos(x).c))}${pos(x).t === 'r' ? '، احتياط' : ''}`)).join('')}</div>`;
+}
+let toastT = null;
+function undoable(ctx, msg, fn) {
+  const day = ctx !== 'home', snap = JSON.stringify(day ? D.days[ctx] : D[HK()]);
+  fn();
+  $('#toastT').textContent = msg; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').hidden = true, 7000);
+  $('#toastU').onclick = () => { $('#toast').hidden = true; if (day) D.days[ctx] = JSON.parse(snap); else D[HK()] = JSON.parse(snap); queueSave('تراجع: ' + msg); render() };
+}
 function openSheet(n, ctx) {
   const map = mapOf(ctx), a = map[n] || home(n), day = ctx !== 'home', e = day && exam(ctx);
   const locked = day && D.days[ctx].approved;
@@ -734,7 +794,7 @@ function openSheet(n, ctx) {
   if (day && D.days[ctx].why?.[n]) h += `<p>${esc(D.days[ctx].why[n])}</p>`;
   if (locked) { $('#sheetBody').innerHTML = h + '<p>الجدول معتمد. ألغِ الاعتماد لتعديله.</p>'; return sheet.showModal() }
   const isCorr = day && e.teachers.includes(n);
-  if (isSeat(a.c)) h += `<button class="btn main wide" data-swap="1">استبدال بشخص آخر</button><h3 class="dept" style="font-size:14px">أو انقله إلى</h3>`;
+  const h0 = h; h = '';
   comms().filter(c => !day || e.comms.includes(c.id)).forEach(c => {
     const cnt = t => day ? inMap(ctx, c.id, t).length : homeMembers(c.id, t).length, dis = banned(n, c.id) || isCorr ? 'disabled' : '';
     h += `<div class="opt"><span>${esc(c.name)}<small>${banned(n, c.id) ? 'ممنوع: قرابة في الصف' : `أساسي ${AR(cnt('m'))}/${AR(c.main)}${c.res ? `، احتياط ${AR(cnt('r'))}/${AR(c.res)}` : ''}`}</small></span>
@@ -746,7 +806,9 @@ function openSheet(n, ctx) {
     ${isSeat(a.c) ? `<button class="btn wide" data-pin="1">${a.pin ? 'إلغاء التثبيت' : 'تثبيت في مكانه عند إعادة التوزيع'}</button>` : ''}`;
   else h += `<button class="btn wide ${a.c === SPARE ? 'on' : ''}" data-mv="${SPARE}|r">احتياط عام</button>
     <button class="btn wide ${a.c === ABSENT ? 'on' : ''}" data-mv="${ABSENT}|r">معتذر / غائب</button>`;
+  h = isSeat(a.c) ? h0 + swapHtml(n, ctx) + `<details class="more"><summary>خيارات أخرى: نقل أو تثبيت</summary>${h}</details>` : h0 + h;
   $('#sheetBody').innerHTML = h; $('#sheetBody').dataset.n = n; $('#sheetBody').dataset.ctx = ctx; sheet.showModal();
+  const sq = $('#sq'); if (sq) sq.oninput = () => { const v = norm(sq.value); document.querySelectorAll('#plist .pc').forEach(b => b.hidden = !!v && !b.dataset.q.includes(v)) };
 }
 function openFill(c, t, ctx) { // fill a gap from those without a seat
   const src = ctx === 'home' ? homeMembers(SPARE) : inMap(ctx, IDLE);
@@ -754,21 +816,6 @@ function openFill(c, t, ctx) { // fill a gap from those without a seat
   let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>${esc(cname(c))}</h2><p>اختر ${ctx === 'home' ? 'من الاحتياط العام' : 'ممن بدون مهمة اليوم'} ليكون ${t === 'm' ? 'ملاحظًا أساسيًا' : 'احتياطًا'}</p>`;
   h += ok.length ? ok.map(n => `<button class="btn wide" data-pick="${esc(n)}|${c}|${t}|${ctx}">${esc(n)} <small>(${esc(dept(n))})</small></button>`).join('') : '<p>لا يوجد أحد متاح.</p>';
   $('#sheetBody').innerHTML = h; sheet.showModal();
-}
-// Replace someone in one step: a free person takes the seat, or two seated people trade places
-function openSwap(n, ctx) {
-  const map = mapOf(ctx), a = map[n] || home(n), day = ctx !== 'home', pos = x => map[x] || home(x);
-  const free = (day ? inMap(ctx, IDLE) : homeMembers(SPARE)).filter(x => !banned(x, a.c));
-  const active = comms().filter(c => !day || exam(ctx).comms.includes(c.id));
-  const btn = x => `<button class="btn wide" data-with="${esc(x)}">${esc(x)} <small>(${esc(dept(x))}${isSeat(pos(x).c) ? `، ${esc(cname(pos(x).c))}${pos(x).t === 'r' ? ' احتياط' : ''}` : ''})</small></button>`;
-  let h = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>استبدال ${esc(n)}</h2>
-    <p>المختار يأخذ مكانه في ${esc(cname(a.c))} ${a.t === 'r' ? '(احتياط)' : '(أساسي)'}، و${esc(n)} ${day ? 'يصير بدون مهمة اليوم' : 'يرجع للاحتياط العام'}، أو يتبادلان المكان إذا كان المختار في لجنة.</p>
-    <h3 class="dept">${day ? 'بدون مهمة اليوم' : 'الاحتياط العام'}</h3>${free.map(btn).join('') || '<p class="note">لا يوجد أحد متاح.</p>'}`;
-  active.forEach(c => {
-    const ppl = Object.keys(map).filter(x => x !== n && pos(x).c === c.id && !(c.id === a.c && pos(x).t === a.t) && !isRole(x) && !banned(x, a.c) && !banned(n, c.id));
-    if (ppl.length) h += `<h3 class="dept">تبديل مع ${esc(c.name)}</h3>` + ppl.map(btn).join('');
-  });
-  $('#sheetBody').innerHTML = h; $('#sheetBody').dataset.n = n; $('#sheetBody').dataset.ctx = ctx; sheet.showModal();
 }
 function swap(n, x, ctx) {
   const map = mapOf(ctx), day = ctx !== 'home', pa = { ...(map[n] || home(n)) }, px = { ...(map[x] || home(x)) };
@@ -810,17 +857,15 @@ document.addEventListener('click', e => {
     if (a === 'plan') { if (D.days[ex.id] && !confirm('سيُعاد توزيع اليوم مع إبقاء المثبّتين. متأكد؟')) return; planDay(ex); queueSave(`توزيع ${ex.day} ${ex.subject}`) }
     if (a === 'approve') { const s = stamp(); Object.assign(D.days[ex.id], { approved: true, approvedBy: s.by, approvedAt: s.at }); queueSave(`اعتماد ${ex.day}`) }
     if (a === 'unapprove') { const s = stamp(); Object.assign(D.days[ex.id], { approved: false, approvedBy: null, approvedAt: null, editBy: s.by, editAt: s.at }); queueSave(`إلغاء اعتماد ${ex.day}`) }
-    if (a === 'print') return printDay(ex);
-    if (a === 'printK') return printStructure();
+    if (a === 'print') return printTap(ex);
     render();
   }
   else if (b.dataset.f) { filter = b.dataset.f; render() }
   else if (b.dataset.ph) { phase = b.dataset.ph; LSset('pt_phase', phase); ensureHome(); dayId = firstDay(); render() }
-  else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); move(sb.n, c, t, sb.ctx) }
+  else if (b.dataset.mv) { const [c, t] = b.dataset.mv.split('|'); sheet.close(); undoable(sb.ctx, `نقل ${sb.n} إلى ${cname(c)}`, () => move(sb.n, c, t, sb.ctx)) }
   else if (b.dataset.pin) { const a = mapOf(sb.ctx)[sb.n]; a.pin = !a.pin; if (!a.pin) delete a.pin; if (sb.ctx !== 'home') { const s = stamp(); D.days[sb.ctx].editBy = s.by; D.days[sb.ctx].editAt = s.at } sheet.close(); queueSave(`${a.pin ? 'تثبيت' : 'إلغاء تثبيت'} ${sb.n}`); render() }
-  else if (b.dataset.swap) openSwap(sb.n, sb.ctx);
-  else if (b.dataset.with) { sheet.close(); swap(sb.n, b.dataset.with, sb.ctx) }
-  else if (b.dataset.pick) { const [n, c, t, ctx] = b.dataset.pick.split('|'); sheet.close(); move(n, c, t, ctx) }
+  else if (b.dataset.with) { const x = b.dataset.with; sheet.close(); undoable(sb.ctx, `${x} مكان ${sb.n}`, () => swap(sb.n, x, sb.ctx)) }
+  else if (b.dataset.pick) { const [n, c, t, ctx] = b.dataset.pick.split('|'); sheet.close(); undoable(ctx, `${n} إلى ${cname(c)}`, () => move(n, c, t, ctx)) }
   else if (b.dataset.fill) { const [c, t, ctx] = b.dataset.fill.split('|'); openFill(c, t, ctx) }
   else if (b.dataset.n && !b.closest('dialog')) openSheet(b.dataset.n, b.dataset.ctx || 'home');
 });
