@@ -302,7 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <button data-v="d" aria-current="true">جدول اليوم</button>
   <button data-v="c">اللجان الثابتة</button>
   <button data-v="t">المعلمون</button>
-  <button data-v="m">المواد</button>
+  <button data-v="m">ملفات الطباعة</button>
 </nav>
 
 <main class="wrap" id="app"></main>
@@ -379,7 +379,7 @@ const TOUR = [
   ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة، و«كشوف حضور الفرق» لرؤساء اللجان والتفتيش والكنترول وبقية الفرق.'],
   ['.grid .card:not(.off) .sec', 'استبدال اسم', 'اضغط أي اسم: تظهر أفضل البدائل، وضغطة وحدة تبدّل. يظهر زر «تراجع» لثوانٍ إذا غيرت رأيك، والتبديل اليدوي يتثبّت 📌 عند إعادة التوزيع.'],
   ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
-  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، والمواد فيها بطاقات الجلوس وكشوف المناداة.'],
+  ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، و«ملفات الطباعة» فيها بطاقات الجلوس وكشوف المناداة.'],
   ['#menuBtn', 'القائمة', 'فيها تفاصيل التوزيع والإحصائية، وتغيير اسمك، وإعادة هذه الجولة، وتسجيل الخروج.'],
   ['#sync', 'الحفظ', 'كل تعديل ينحفظ تلقائيًا. إذا ظهر «فشل الحفظ» اضغط عليه للمحاولة مرة ثانية.']
 ];
@@ -830,7 +830,7 @@ const getFile = path => fileP[path] ||= api(path.split('/').map(encodeURICompone
 const openPdf = f => touch ? sharePdf(f) : open(URL.createObjectURL(f));
 function openFile(path) { fileF[path] ? openPdf(fileF[path]) : offer(getFile(path), openPdf, 'جارِ تحميل الملف…') }
 function vFiles() {
-  if (demo) return '<p class="lede">المواد غير متاحة في وضع التجربة.</p>';
+  if (demo) return '<p class="lede">ملفات الطباعة غير متاحة في وضع التجربة.</p>';
   if (!FILES) { if (FILES === null) { FILES = false; loadFiles().catch(() => { FILES = { cards: [], out: [], in: [] }; render() }) } return '<p class="lede">جارِ تحميل القائمة…</p>' }
   const list = (t, sub, a) => `<section class="card"><h2><span>${t}<small>${sub}</small></span></h2><div class="files">${a.length ? a.map(x => `<button class="file" data-file="${esc(x.path)}"><span>${esc(x.name.replace(/\.pdf$/i, ''))}<small>${AR(Math.round(x.size / 1024))} ك.ب</small></span></button>`).join('') : '<p class="note">لا توجد ملفات بعد.</p>'}</div></section>`;
   return `<p class="lede">ملفات جاهزة للطباعة. اضغط الملف لطباعته أو مشاركته. كشوف حضور الفرق تجدها في جدول اليوم.</p><div class="grid">
