@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تجربة PDF</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Test page: same sheet look as index.html, placeholder names only */
+:root{--primary:#24524e;--sage:#4f7d79;--line:#c8dbd9;--tint:#e3efec;--bg:#f2f7f6;--ink:#1a1a1a;--muted:#5b6b69;--warn:#b4472f;--ok:#276a49;--ui:"IBM Plex Sans Arabic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px;color:var(--primary)}
+p{margin:6px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.card b{display:block;font-size:17px}
+.card small{display:block;color:var(--muted)}
+.btn{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;background:var(--primary);color:#fff;font:inherit;font-size:17px}
+.btn:disabled{background:#9fb3b1}
+.st{margin-top:6px;font-size:14px}
+.st.bad{color:var(--warn)}.st.good{color:var(--ok)}
+ol{padding-inline-start:20px;margin:6px 0}
+/* hidden sheet, same rules as the live site */
+#pdfbox{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.pg{width:794px;min-height:1123px;padding:45px;background:#fff;font-size:13pt;font-family:var(--ui)}
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:6px}
+.pg .ph .r{font-size:11pt;line-height:1.5}
+.pg .ph img{width:62px}
+.pg .tt{text-align:center;margin:8px 0 10px}
+.pg .tt h1{margin:0;font-size:20pt;color:var(--primary)}
+.pg .tt span{display:inline-block;background:var(--primary);color:#fff;border-radius:999px;padding:1px 14px;font-size:11pt;margin-top:4px}
+.pg .box{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.pg .box .hd{background:var(--sage);color:#fff;padding:5px 12px;font-weight:700;font-size:14pt}
+.pg .facts{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--tint)}
+.pg .facts div{padding:5px;border-inline-start:1px solid #fff}
+.pg .facts b{display:block;color:var(--primary);font-size:13pt}
+.pg .facts small{color:var(--muted);font-size:9.5pt}
+.pg .lead{padding:6px 12px;font-size:11.5pt}
+.pg table{width:100%;border-collapse:collapse;font-size:12pt}
+.pg th{background:var(--primary);color:#fff;padding:4px;font-weight:600}
+.pg td{border:1px solid var(--line);padding:4px 8px;height:30px}
+.pg td.c{text-align:center;width:34px}
+.pg tr.r td{background:#f6faf9}
+.pg .sig{display:flex;justify-content:space-between;margin-top:14px;font-size:11.5pt}
+.pg .ft{text-align:center;color:var(--muted);font-size:10pt;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>تجربة ملف PDF للطباعة</h1>
+  <p>صفحة تجربة بأسماء وهمية. تُبنى ثلاث نسخ من الورقة نفسها، ثم يفتح كل زر نسخته.</p>
+  <div class="card"><b>أ) الطريقة الحالية</b><small>مكتبتا html2canvas وjsPDF</small><button class="btn" id="bA" disabled>فتح النسخة أ</button><div class="st" id="sA">جارٍ البناء…</div></div>
+  <div class="card"><b>ب) SnapDOM مع jsPDF</b><small>صورة من رسم المتصفح نفسه</small><button class="btn" id="bB" disabled>فتح النسخة ب</button><div class="st" id="sB">ينتظر…</div></div>
+  <div class="card"><b>ج) SnapDOM PDF</b><small>صورة مع نص قابل للنسخ والبحث</small><button class="btn" id="bC" disabled>فتح النسخة ج</button><div class="st" id="sC">ينتظر…</div></div>
+  <div class="card"><b>ماذا أفحص؟</b><ol>
+    <li>الحروف متصلة وغير مقطّعة.</li>
+    <li>الوضوح عند التكبير وبعد الطباعة.</li>
+    <li>في تطبيق الملفات: هل يمكن تحديد كلمة عربية ونسخها والبحث عنها؟</li>
+  </ol></div>
+</main>
+<div id="pdfbox"></div>
+<template id="sheet">
+<section class="pg">
+  <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
+  <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>نسخة تجريبية، الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+  <div class="box"><div class="hd">اللجنة ١: الصف الثاني عشر، قاعة ١٠/١</div>
+    <div class="facts"><div><b>الأحد ٧ / ١٢</b><small>اليوم والتاريخ</small></div><div><b>الحاسوب</b><small>المادة</small></div><div><b>٨:٠٠ – ٩:١٥</b><small>الزمن</small></div><div><b>٢٦</b><small>عدد الطلاب</small></div></div>
+    <div class="lead"><b>رئيس اللجنة:</b> أ. اسم تجريبي أول<br><b>النائب:</b> أ. اسم تجريبي ثاني<br><b>التفتيش:</b> أ. اسم تجريبي ثالث</div></div>
+  <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
+    <tr><td class="c">١</td><td>ملاحظ تجريبي أول</td><td>الحاسوب</td><td class="c" style="width:70px">أساسي</td><td style="width:120px"></td></tr>
+    <tr><td class="c">٢</td><td>ملاحظ تجريبي ثاني</td><td>اللغة العربية</td><td class="c">أساسي</td><td></td></tr>
+    <tr><td class="c">٣</td><td>ملاحظ تجريبي ثالث</td><td>الرياضيات</td><td class="c">أساسي</td><td></td></tr>
+    <tr><td class="c">٤</td><td>ملاحظ تجريبي رابع</td><td>التربية الإسلامية</td><td class="c">أساسي</td><td></td></tr>
+    <tr class="r"><td class="c">٥</td><td>ملاحظ تجريبي خامس</td><td>الفيزياء</td><td class="c">احتياط</td><td></td></tr>
+  </tbody></table>
+  <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. اسم تجريبي</span></div>
+  <div class="ft">مسودة تجريبية، الأسماء وهمية<br>فحص الحروف: ضظغ، لا لأ لإ لآ، مدرسة معلم، إلى، ١٢٣٤٥٦٧٨٩٠<br>«الدوغة... نصنع الأثر»</div>
+</section>
+</template>
+<!-- snapdom-pdf imports SnapDOM by package name -->
+<script type="importmap">{"imports":{"@zumer/snapdom":"https://cdn.jsdelivr.net/npm/@zumer/snapdom@3.9.0/dist/snapdom.mjs","@zumer/snapdom-pdf":"https://cdn.jsdelivr.net/npm/@zumer/snapdom-pdf@1.1.0/index.js"}}</script>
+<script type="module">
+import { snapdom } from '@zumer/snapdom';
+import { pdf } from '@zumer/snapdom-pdf';
+
+const $ = id => document.getElementById(id);
+const loadJs = src => new Promise((ok, bad) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => bad(new Error('تعذّر تحميل ' + src)); document.head.append(x) });
+const box = $('pdfbox');
+box.append($('sheet').content.cloneNode(true));
+const pg = box.querySelector('.pg');
+const imgPdf = canvas => {
+  const doc = new jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const h = Math.min(297, 210 * canvas.height / canvas.width), w = h * canvas.width / canvas.height;
+  doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
+  return doc.output('blob');
+};
+const ways = {
+  A: async () => imgPdf(await html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+    onclone: d => d.getElementById('pdfbox').style.cssText = 'position:static;width:auto;height:auto;overflow:visible;opacity:1' })),
+  B: async () => imgPdf(await (await snapdom(pg, { scale: 2, dpr: 1, embedFonts: true, backgroundColor: '#ffffff' })).toCanvas()),
+  C: async () => (await snapdom(pg, { dpr: 2, embedFonts: true, plugins: [pdf()] })).toPdf({ page: 'fit', margin: 0, backgroundColor: '#ffffff' })
+};
+// share must run straight from the tap, so each file is built before its button turns on
+const share = f => navigator.canShare?.({ files: [f] }) ? navigator.share({ files: [f], title: f.name }).catch(x => { if (x.name !== 'AbortError') save(f) }) : save(f);
+const save = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove() };
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+try {
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+} catch (e) { $('sA').textContent = e.message; $('sA').className = 'st bad' }
+await document.fonts.ready;
+for (const k of 'ABC') {
+  const st = $('s' + k), b = $('b' + k);
+  st.textContent = 'جارٍ البناء…';
+  const t = performance.now();
+  try {
+    const f = new File([await ways[k]()], `تجربة ${k}.pdf`, { type: 'application/pdf' });
+    st.textContent = `جاهز: ${AR(Math.round((performance.now() - t) / 100) / 10)} ث، ${AR(Math.round(f.size / 1024))} ك.ب`;
+    st.className = 'st good';
+    b.disabled = false; b.onclick = () => share(f);
+    window['pdf' + k] = f; // read by the automated check
+  } catch (e) { st.textContent = 'فشل: ' + (e.message || e); st.className = 'st bad'; console.error(k, e) }
+}
+</script>
+</body>
+</html>
