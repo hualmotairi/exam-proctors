@@ -626,7 +626,7 @@ function slides() {
     <div class="names">${nb(g[0].head, 'رئيس اللجنة')}${deps(g[0]).map(n => nb(n, 'نائب')).join('')}</div></div>`).join('')]);
   S.push(['توزيع الفرعيات', C.map(c => `<div class="subrow"><h3>اللجنة ${c.no || ''}: ${esc(c.name)}، ${esc(c.place)}<span>${c.subs ? `${AR(c.subs.length)} فرعيات، ${AR(c.subs.reduce((a, b) => a + b, 0))} طالبًا` : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا و${AR(c.res)} احتياط</span></h3>
     ${c.subs ? `<div class="subs">${c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('')}</div>` : ''}
-    ${c.id === 'c12' ? '<p class="note" style="padding:0 8px 6px;margin:0">عدد الطلاب في كل فصل تقريبي ويحتاج تأكيد.</p>' : ''}</div>`).join('')]);
+    </div>`).join('')]);
   C.forEach(c => {
     const rows = [...homeMembers(c.id, 'm').map(n => [n, dept(n)]), ...homeMembers(c.id, 'r').map(n => [n, dept(n) + '، احتياط'])];
     S.push([`أعضاء اللجنة ${c.no || ''}: ${c.name}`, `${rolepair('رئيس اللجنة', [c.head])}${rolepair(deps(c).length > 1 ? 'النواب' : 'النائب', deps(c))}
