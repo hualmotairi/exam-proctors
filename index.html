@@ -637,7 +637,7 @@ function vStructure() {
 }
 function printStructure() {
   $('#print').innerHTML = slides().map(([t, b]) => `<div class="pg land">${paper(t, b)}</div>`).join('');
-  openPreview(`طباعة لجان ${e.day} ${e.date}`);
+  openPreview(`طباعة الهيكل، ${PH[phase]}`);
 }
 
 // Hidden by design: opened from the menu only
@@ -676,7 +676,7 @@ function printDay(e) {
       <div class="ft">${d.approved ? 'جدول معتمد' + (d.approvedBy ? ' من أ. ' + esc(d.approvedBy) : '') : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
     </section>`;
   }).join('');
-  openPreview('طباعة الهيكل');
+  openPreview(`طباعة لجان ${e.day} ${e.date}`);
 }
 
 function openPreview(t) { $('#pbarT').textContent = t; document.body.classList.add('preview'); scrollTo(0, 0); $('#pGo').focus() }
