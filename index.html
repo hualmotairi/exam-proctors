@@ -205,11 +205,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:no-preference){.tour-on{transition:box-shadow .2s}}
 
 /* print: one A4 page per committee */
-#print{display:none}
+#print,#pbar{display:none}
+/* print preview: phones block print() unless it runs straight from a tap, so the pages show first with their own print button */
+body.preview header,body.preview nav,body.preview #app{display:none}
+body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-items:center;flex-wrap:wrap;background:var(--primary);color:#fff;padding:10px 12px}
+#pbar b{flex:1 1 100%;font-size:17px}
+#pbar .btn{flex:1}
+#pbar p{flex:1 1 100%;margin:0;font-family:var(--ui);font-size:12.5px;color:#dfeceb}
+body.preview #print{display:block;max-width:980px;margin:0 auto;padding:10px}
+body.preview .pg{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 14px;overflow-x:auto}
+body.preview .pg.land{padding:4px}
 @page{size:A4;margin:12mm}
 @media print{
   body{background:#fff}
-  header,nav,#app,dialog{display:none!important}
+  header,nav,#app,dialog,#pbar{display:none!important}
   #print{display:block}
   .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg:last-child{break-after:auto}
@@ -272,6 +281,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </nav>
 
 <main class="wrap" id="app"></main>
+<div id="pbar" role="region" aria-label="معاينة الطباعة"><b id="pbarT">معاينة الطباعة</b>
+  <button class="btn main" id="pGo" style="background:#fff;color:var(--primary)">طباعة أو حفظ PDF</button><button class="btn" id="pBack" style="background:transparent;color:#fff;border-color:#fff">رجوع</button>
+  <p>إذا ما ظهرت نافذة الطباعة، افتح قائمة المتصفح واختر «مشاركة» ثم «طباعة»، أو افتح الموقع في Safari.</p></div>
 <div id="print"></div>
 
 <dialog id="sheet"><div class="sh" id="sheetBody"></div></dialog>
@@ -625,7 +637,7 @@ function vStructure() {
 }
 function printStructure() {
   $('#print').innerHTML = slides().map(([t, b]) => `<div class="pg land">${paper(t, b)}</div>`).join('');
-  setTimeout(print, 50);
+  openPreview(`طباعة لجان ${e.day} ${e.date}`);
 }
 
 // Hidden by design: opened from the menu only
@@ -664,8 +676,12 @@ function printDay(e) {
       <div class="ft">${d.approved ? 'جدول معتمد' + (d.approvedBy ? ' من أ. ' + esc(d.approvedBy) : '') : 'مسودة غير معتمدة'}<br>«الدوغة... نصنع الأثر»</div>
     </section>`;
   }).join('');
-  setTimeout(print, 50);
+  openPreview('طباعة الهيكل');
 }
+
+function openPreview(t) { $('#pbarT').textContent = t; document.body.classList.add('preview'); scrollTo(0, 0); $('#pGo').focus() }
+$('#pGo').onclick = () => print(); // called straight from the tap so phone browsers allow it
+$('#pBack').onclick = () => { document.body.classList.remove('preview'); $('#print').innerHTML = ''; render() };
 
 /* ---------- sheets ---------- */
 function openSheet(n, ctx) {
