@@ -214,7 +214,9 @@ const LS = k => { try { return localStorage.getItem(k) } catch { return null } }
 const LSset = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
 
 let D = null, sha = null, view = 'd', phase = 'out', filter = 'all', q = '', dayId = null;
-const cfg = { token: LS('pt_token'), repo: LS('pt_repo') || 'hualmotairi/exam-proctors-data' };
+// iOS browsers can paste invisible direction marks into an RTL page; WebKit then fails fetch with "Type error"
+const cleanTok = s => (s || '').replace(/[^\w]/g, ''), cleanRepo = s => (s || '').replace(/[^\w.\/-]/g, '');
+const cfg = { token: cleanTok(LS('pt_token')) || null, repo: cleanRepo(LS('pt_repo')) || 'hualmotairi/exam-proctors-data' };
 const demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.search.includes('demo');
 
 /* ---------- storage: private GitHub repo via contents API ---------- */
@@ -229,8 +231,8 @@ async function load() {
   if (demo) {
     D = JSON.parse(LS('pt_demo') || 'null') || await (await fetch('data.json')).json();
   } else {
-    const r = await api('data.json?ref=main', { cache: 'no-store' });
-    if (r.status === 401 || r.status === 404) throw new Error('رمز الدخول أو اسم المستودع غير صحيح.');
+    const r = await api('data.json?ref=main', { cache: 'no-store' }).catch(() => { throw new Error('تعذّر الاتصال بـ GitHub. تأكد من الإنترنت، وإذا عندك مانع إعلانات أو حماية مثل Brave Shields أوقفها لهذا الموقع.') });
+    if (r.status === 401 || r.status === 404) throw Object.assign(new Error('رمز الدخول أو اسم المستودع غير صحيح.'), { auth: true });
     if (!r.ok) throw new Error('تعذّر التحميل (' + r.status + ').');
     const j = await r.json(); sha = j.sha; D = JSON.parse(b64dec(j.content));
   }
@@ -622,17 +624,26 @@ function vSetup(err) {
     <li>في خانة <bdi dir="ltr">Repository access</bdi> اختر <bdi dir="ltr">Only select repositories</bdi> ثم المستودع <bdi dir="ltr">exam-proctors-data</bdi>.</li>
     <li>في قسم الصلاحيات غيّر <bdi dir="ltr">Contents</bdi> إلى <bdi dir="ltr">Read and write</bdi>.</li>
     <li>اضغط <bdi dir="ltr">Generate token</bdi>، ثم انسخ الرمز والصقه هنا. يُحفظ في هذا الجهاز فقط.</li></ol>
-    <label for="tk">رمز الدخول</label><input id="tk" autocomplete="off" spellcheck="false">
-    <label for="rp">المستودع</label><input id="rp" value="${esc(cfg.repo)}" spellcheck="false">
+    <label for="tk">رمز الدخول</label><input id="tk" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="rp">المستودع</label><input id="rp" dir="ltr" value="${esc(cfg.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button class="btn main wide" id="go">دخول</button></div>`;
   $('#go').onclick = () => {
-    cfg.token = $('#tk').value.trim(); cfg.repo = $('#rp').value.trim();
-    if (!cfg.token || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) return vSetup('أدخل رمز الدخول واسم المستودع بالشكل الصحيح.');
+    cfg.token = cleanTok($('#tk').value); cfg.repo = cleanRepo($('#rp').value);
+    if (!/^(github_pat_|ghp_)\w{20,}$/.test(cfg.token) || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) return vSetup('أدخل رمز الدخول واسم المستودع بالشكل الصحيح.');
     LSset('pt_token', cfg.token); LSset('pt_repo', cfg.repo); LSset('pt_name', null); LSset('pt_tour', null);
     load().catch(showErr);
   };
 }
-function showErr(e) { if (demo) return alert(e.message); LSset('pt_token', null); vSetup(e.message) }
+// Only a rejected token is wiped; a network or page error keeps it and offers a retry
+function showErr(e) {
+  if (demo) return alert(e.message);
+  if (e.auth || !cfg.token) { LSset('pt_token', null); return vSetup(e.message) }
+  setSync('غير متصل', true);
+  $('#app').innerHTML = `<div class="setup"><h2 style="margin:0;color:var(--warn)">ما قدرنا نفتح التوزيع</h2><p>${esc(e.message)}</p>
+    <p class="note" dir="ltr" style="text-align:left">${esc(e.name + ': ' + e.message).slice(0, 200)}</p>
+    <button class="btn main wide" onclick="location.reload()">إعادة المحاولة</button>
+    <button class="btn wide" onclick="localStorage.removeItem('pt_token');location.reload()">إدخال رمز جديد</button></div>`;
+}
 
 const sheet = $('#sheet');
 sheet.addEventListener('click', e => { if (e.target === sheet && !sheet.dataset.lock) sheet.close() });
