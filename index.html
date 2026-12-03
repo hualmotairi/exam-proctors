@@ -218,10 +218,16 @@ body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-it
   body.preview .pg{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 14px}
   body.preview .pg.land{padding:4px}
 }
+/* PDF capture: each page laid out at A4 pixel width (96dpi) before it is drawn to an image */
+#print.pdfmode .pg{width:794px;min-height:1123px;padding:45px;background:#fff;border:0;border-radius:0;margin:0;font-size:13pt}
+#print.pdfmode .pg.land{width:1123px;min-height:794px;padding:34px;font-size:12pt}
+#print.pdfmode .pg.land .paper>.in{min-height:724px}
+#pbusy{position:fixed;inset:0;z-index:9;background:rgba(36,82,78,.92);color:#fff;display:none;place-items:center;font-family:var(--ui);font-size:18px;text-align:center;padding:20px}
+#pbusy.on{display:grid}
 @page{size:A4;margin:12mm}
 @media print{
   body{background:#fff}
-  header,nav,#app,dialog,#pbar{display:none!important}
+  header,nav,#app,dialog,#pbar,#pbusy{display:none!important}
   #print{display:block}
   .pg{break-after:page;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg:last-child{break-after:auto}
@@ -285,8 +291,9 @@ body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-it
 
 <main class="wrap" id="app"></main>
 <div id="pbar" role="region" aria-label="معاينة الطباعة"><b id="pbarT">معاينة الطباعة</b>
-  <button class="btn main" id="pGo" style="background:#fff;color:var(--primary)">طباعة أو حفظ PDF</button><button class="btn" id="pBack" style="background:transparent;color:#fff;border-color:#fff">رجوع</button>
-  <p>إذا ما ظهرت نافذة الطباعة، افتح قائمة المتصفح واختر «مشاركة» ثم «طباعة»، أو افتح الموقع في Safari.</p></div>
+  <button class="btn main" id="pPdf" style="background:#fff;color:var(--primary)">تنزيل PDF</button><button class="btn" id="pGo" style="background:transparent;color:#fff;border-color:#fff">طباعة</button><button class="btn" id="pBack" style="background:transparent;color:#fff;border-color:#fff">رجوع</button>
+  <p>على الجوال استخدم «تنزيل PDF»، ثم اطبع الملف أو أرسله من شاشة المشاركة.</p></div>
+<div id="pbusy" role="status" aria-live="polite"></div>
 <div id="print"></div>
 
 <dialog id="sheet"><div class="sh" id="sheetBody"></div></dialog>
@@ -682,7 +689,37 @@ function printDay(e) {
   openPreview(`طباعة لجان ${e.day} ${e.date}`);
 }
 
-function openPreview(t) { $('#pbarT').textContent = t; document.body.classList.add('preview'); scrollTo(0, 0); $('#pGo').focus() }
+function openPreview(t) { $('#pbarT').textContent = t; document.body.classList.add('preview'); scrollTo(0, 0); pdfFile = null; $('#pPdf').textContent = 'تنزيل PDF'; $('#pPdf').focus() }
+/* PDF built in the page (pages drawn as images), because phone browsers print web pages blank or not at all */
+let pdfFile = null;
+const loadJs = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => bad(new Error('تعذّر تحميل أداة PDF، تأكد من الإنترنت.')); document.head.append(x) });
+async function makePdf() {
+  const busy = $('#pbusy'), pages = [...document.querySelectorAll('#print .pg')];
+  busy.classList.add('on'); busy.textContent = 'جارِ تجهيز ملف PDF…';
+  try {
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await document.fonts.ready; $('#print').classList.add('pdfmode');
+    let doc = null;
+    for (const [i, pg] of pages.entries()) {
+      busy.textContent = `جارِ تجهيز ملف PDF… صفحة ${AR(i + 1)} من ${AR(pages.length)}`;
+      const land = pg.classList.contains('land'), o = land ? 'l' : 'p', W = land ? 297 : 210, H = land ? 210 : 297;
+      const c = await html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      doc ? doc.addPage('a4', o) : doc = new jspdf.jsPDF({ orientation: o, unit: 'mm', format: 'a4' });
+      const h = Math.min(H, W * c.height / c.width), w = h * c.width / c.height;
+      doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, 0, w, h);
+    }
+    pdfFile = new File([doc.output('blob')], ($('#pbarT').textContent.replace(/[\/:*?"<>|]/g, '-')) + '.pdf', { type: 'application/pdf' });
+    $('#pPdf').textContent = 'مشاركة أو فتح ملف PDF';
+  } catch (e) { alert(e.message || 'تعذّر تجهيز ملف PDF.') }
+  $('#print').classList.remove('pdfmode'); busy.classList.remove('on');
+}
+// first tap builds the file; the next tap shares or opens it (sharing needs a fresh tap on phones)
+$('#pPdf').onclick = async () => {
+  if (!pdfFile) return makePdf();
+  if (navigator.canShare?.({ files: [pdfFile] })) { try { return await navigator.share({ files: [pdfFile], title: pdfFile.name }) } catch (e) { if (e.name === 'AbortError') return } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(pdfFile); a.download = pdfFile.name; a.target = '_blank'; document.body.append(a); a.click(); a.remove();
+};
 $('#pGo').onclick = () => print(); // called straight from the tap so phone browsers allow it
 $('#pBack').onclick = () => { document.body.classList.remove('preview'); $('#print').innerHTML = ''; render() };
 
