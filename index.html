@@ -240,8 +240,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 #pdfbox .pg{width:794px;min-height:1123px;padding:45px;background:#fff;font-size:13pt}
 #pdfbox .pg.land{width:1123px;min-height:794px;padding:34px;font-size:12pt}
 #pdfbox .pg.land .paper>.in{min-height:726px}
-/* iPhone (WebKit) draws Naskh words at uneven heights in the PDF image; the UI font stays level */
-#pdfbox .pg,#pdfbox .pg *{font-family:var(--ui)!important}
+/* Sheets use IBM Plex: level on iPhone, and its PDF text copies and searches correctly (Naskh doesn't) */
+.pg,.pg *{font-family:var(--ui)!important}
 #pbusy{position:fixed;inset:0;z-index:9;background:var(--primary);color:#fff;display:none;place-items:center;font-family:var(--ui);font-size:18px;text-align:center;padding:24px}
 #pbusy.on{display:grid}
 #pbusy .btn{display:block;width:100%;min-width:260px;margin-top:10px;font-size:17px;min-height:50px}
