@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .file{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;min-height:52px;font-size:15px;font-weight:600;color:inherit}
 .file::before{content:"PDF";flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--primary);border-radius:6px;padding:3px 6px}
 .file small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
-.pg td.t{width:80px}.pg td.s{width:110px}
+.pg td.s{width:130px}
 .close{float:left;border:0;background:var(--tint);border-radius:50%;width:36px;height:36px;font-size:18px}
 
 /* setup */
@@ -376,7 +376,7 @@ const TOUR = [
   [null, 'أهلًا بك', 'هذا الموقع ينظّم لجان الاختبارات، ويوزّع الملاحظين كل يوم بالعدل، ويمنع معلم المادة وأصحاب القرابة تلقائيًا.'],
   ['#phaseSw', 'خارج الجدول وداخل الجدول', 'كل فترة صفحة مستقلة لها أيامها ولجانها الثابتة. داخل الجدول بلا لجنة الثاني عشر.'],
   ['.days', 'أيام الاختبارات', 'كل أسبوع في صف. اختر اليوم، وتحت التاريخ حالته: لم يوزَّع، مسودة، أو معتمد.'],
-  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة، و«كشوف حضور الفرق» لرؤساء اللجان والتفتيش والكنترول وبقية الفرق.'],
+  ['.actions', 'التوزيع والاعتماد', 'اضغط «توزيع جدول الملاحظين اليوم»، راجع اللجان، ثم «اعتماد الجدول». «طباعة اللجان» يفتح ملف PDF جاهزًا للطباعة أو الإرسال بضغطة وحدة، و«كشوف حضور الفرق» لرؤساء اللجان والتفتيش والتدخل السريع.'],
   ['.grid .card:not(.off) .sec', 'استبدال اسم', 'اضغط أي اسم: تظهر أفضل البدائل، وضغطة وحدة تبدّل. يظهر زر «تراجع» لثوانٍ إذا غيرت رأيك، والتبديل اليدوي يتثبّت 📌 عند إعادة التوزيع.'],
   ['.who', 'من وزّع ومن اعتمد', 'هنا يظهر اسم من وزّع اليوم ومن اعتمده ومن عدّل آخر مرة، مع الوقت.'],
   ['#tabs', 'الأقسام', 'اللجان الثابتة نقطة البداية لكل يوم، والمعلمون للبحث والقرابة، و«ملفات الطباعة» فيها بطاقات الجلوس وكشوف المناداة.'],
@@ -779,15 +779,13 @@ function offer(p, go, msg = 'جارِ تجهيز ملف PDF…') {
 
 /* ---------- attendance sheets for the fixed teams ---------- */
 function teams(e) {
-  const I = D.inspection, m = D.meta || {}, sub = n => (D.roles[n].match(/\((.+)\)/) || [])[1] || 'عضو';
+  const I = D.inspection, m = D.meta || {};
   const G = groups().filter(g => g.some(c => e.comms.includes(c.id)));
   const R = (re, lbl) => byRole(re).map(n => [n, typeof lbl === 'function' ? lbl(n) : lbl]);
   return [
     ['heads', 'رؤساء اللجان ونوابهم', [...(m.chief ? [[m.chief, 'رئيس اللجان']] : []), ...(m.vices || []).map(n => [n, 'نائب رئيس اللجان']),
       ...G.flatMap(g => [[g[0].head, `رئيس اللجنة ${cno(g[0])}`], ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
     ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set(I[e.phase || 'out'].flatMap(x => x.names))].map(n => [n, 'عضو'])]],
-    ['control', 'الكنترول', [...R(/^رئيس الكنترول/, 'رئيس الكنترول'), ...R(/^نائب رئيس الكنترول/, 'نائب الرئيس'), ...R(/^الكنترول/, sub)]],
-    ['secret', 'الغرفة السرية', [...R(/رئيس الغرفة السرية/, 'رئيس اللجنة'), ...R(/^الغرفة السرية$/, 'عضو')]],
     ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]]
   ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
 }
@@ -797,14 +795,14 @@ function teamPages(e, key) {
     <div class="tt"><h1>كشف حضور: ${esc(t)}</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
     <div class="box"><div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.per ? Object.values(e.per).map(x => x.s).join('، ') : e.subject)}</b><small>المادة</small></div>
       <div><b>٨:٠٠ – ${esc(e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${AR(rows.length)}</b><small>العدد</small></div></div></div>
-    <table><thead><tr><th>م</th><th>الاسم</th><th>القسم</th><th>الصفة</th><th>وقت الحضور</th><th>التوقيع</th></tr></thead><tbody>
-      ${rows.map(([n, r], i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td>${esc(r)}</td><td class="t"></td><td class="s"></td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>م</th><th>الاسم</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
+      ${rows.map(([n, r], i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td>${esc(r)}</td><td class="s"></td></tr>`).join('')}</tbody></table>
     <div class="sig"><span>المسؤول: ............................</span><span>رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}</span></div>
     <div class="ft">«الدوغة... نصنع الأثر»</div>
   </section>`).join('');
 }
 function openTeams(e) {
-  $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>كشوف حضور الفرق</h2><p>${esc(e.day)} ${esc(e.date)}، كشف لكل فريق فيه خانة وقت الحضور والتوقيع.</p>
+  $('#sheetBody').innerHTML = `<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button><h2>كشوف حضور الفرق</h2><p>${esc(e.day)} ${esc(e.date)}، كشف لكل فريق فيه خانة التوقيع.</p>
     <button class="btn main wide" data-team="all">كل الكشوف</button>${teams(e).map(([k, t, r]) => `<button class="btn wide" data-team="${k}">${t} (${AR(r.length)})</button>`).join('')}`;
   sheet.showModal();
 }
