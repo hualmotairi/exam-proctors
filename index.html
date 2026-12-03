@@ -222,6 +222,8 @@ body.preview #pbar{display:flex;position:sticky;top:0;z-index:7;gap:8px;align-it
 #print.pdfmode .pg{width:794px;min-height:1123px;padding:45px;background:#fff;border:0;border-radius:0;margin:0;font-size:13pt}
 #print.pdfmode .pg.land{width:1123px;min-height:794px;padding:34px;font-size:12pt}
 #print.pdfmode .pg.land .paper>.in{min-height:724px}
+/* iPhone (WebKit) draws Naskh words at uneven heights in the PDF image; the UI font stays level */
+#print.pdfmode .pg,#print.pdfmode .pg *{font-family:var(--ui)!important}
 #pbusy{position:fixed;inset:0;z-index:9;background:rgba(36,82,78,.92);color:#fff;display:none;place-items:center;font-family:var(--ui);font-size:18px;text-align:center;padding:20px}
 #pbusy.on{display:grid}
 @page{size:A4;margin:12mm}
