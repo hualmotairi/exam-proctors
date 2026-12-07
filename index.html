@@ -440,6 +440,7 @@ const comms = () => D.committees.filter(c => !c.phases || c.phases.includes(phas
 const exams = () => D.exams.filter(e => (e.phase || 'out') === phase);
 const HK = () => phase === 'in' ? 'assignIn' : 'assign'; // each phase keeps its own fixed committees
 const deps = c => (phase === 'in' && c.depsIn) || c.deps;
+const heads = c => [c.head, c.head2].filter(Boolean);
 const cno = c => (phase === 'in' && c.noIn) || c.no || '';
 const stud = n => n === 1 ? 'طالب واحد' : `${AR(n)} طالبًا`;
 const ensureHome = () => { if (!D[HK()] || !Object.keys(D[HK()]).length) { autoAssign(); queueSave(`توزيع أولي تلقائي، ${PH[phase]}`) } };
@@ -645,7 +646,7 @@ function ktable(cap, rows, col, i = 0) { // members table, split in two side by 
 function slides() {
   const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو';
   const S = [], G = groups(), lead = re => byRole(re).map(fm).join('، ');
-  const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${cno(g[0])}</b>${esc(gname(g))}<small>${fm(g[0].head)}</small></div>`),
+  const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${cno(g[0])}</b>${esc(gname(g))}<small>${heads(g[0]).map(fm).join('، ')}</small></div>`),
     ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ['الكنترول', lead(/^رئيس الكنترول/)]]
       .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
@@ -653,7 +654,7 @@ function slides() {
     ${m.vices ? `<div class="vices">${m.vices.map(n => nb(n, 'نائب رئيس اللجان')).join('')}</div><div class="stem"></div>` : ''}
     <div class="tree" style="--n:${br.length}">${br.join('')}</div></div>`]);
   S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(cno(g[0])), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${stud(gstud(g))}` : ''}`,
-    nb(g[0].head, 'رئيس اللجنة', 1) + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
+    heads(g[0]).map(n => nb(n, 'رئيس اللجنة', 1)).join('') + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
   S.push(['توزيع الفرعيات', C.map(c => hrow(numb(cno(c)), esc(c.name), `${esc(c.place)}، ${c.subs ? `${AR(c.subs.length)} فرعيات، ${stud(c.subs.reduce((a, b) => a + b, 0))}` : c.students ? stud(c.students) : 'لم تُحدَّد الفرعيات'}، ${AR(c.main)} ملاحظًا${c.res ? ` و${AR(c.res)} احتياط` : ''}`,
     c.subs ? c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('') : '', 'subs')).join('')]);
   // proctors as one list: they are seated per day, not tied to a committee
@@ -705,7 +706,7 @@ function dayPages(e) {
       <div class="box"><div class="hd">اللجنة ${cno(c)}: ${esc(c.name)}، ${esc(c.place)}</div>
         <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(pe ? pe.s : e.subject)}</b><small>المادة</small></div>
         <div><b>٨:٠٠ – ${esc(pe ? pe.end : e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
-        <div class="lead"><b>رئيس اللجنة:</b> أ. ${esc(c.head)}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}</div></div>
+        <div class="lead"><b>رئيس اللجنة:</b> ${heads(c).map(x => 'أ. ' + esc(x)).join('، ')}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}</div></div>
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
       <div class="sig"><span>رئيس اللجنة: ............................</span><span>رئيس اللجان: أ. علي إسماعيل إتش</span></div>
@@ -781,7 +782,7 @@ function teams(e) {
   const G = groups().filter(g => g.some(c => e.comms.includes(c.id)));
   const R = (re, lbl) => byRole(re).map(n => [n, typeof lbl === 'function' ? lbl(n) : lbl]);
   return [
-    ['heads', 'رؤساء اللجان ونوابهم', [...G.flatMap(g => [[g[0].head, `رئيس اللجنة ${cno(g[0])}`], ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
+    ['heads', 'رؤساء اللجان ونوابهم', [...G.flatMap(g => [...heads(g[0]).map(n => [n, `رئيس اللجنة ${cno(g[0])}`]), ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
     ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set(I[e.phase || 'out'].flatMap(x => x.names))].map(n => [n, 'عضو'])]],
     ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]]
   ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
