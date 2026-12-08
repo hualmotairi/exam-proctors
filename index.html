@@ -783,7 +783,7 @@ function teams(e) {
   const R = (re, lbl) => byRole(re).map(n => [n, typeof lbl === 'function' ? lbl(n) : lbl]);
   return [
     ['heads', 'رؤساء اللجان ونوابهم', [...G.flatMap(g => [...heads(g[0]).map(n => [n, `رئيس اللجنة ${cno(g[0])}`]), ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
-    ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set(I[e.phase || 'out'].flatMap(x => x.names))].map(n => [n, 'عضو'])]],
+    ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set([...I[e.phase || 'out'].flatMap(x => x.names), ...((D.days[e.id] || {}).insp || [])])].map(n => [n, 'عضو'])]],
     ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]]
   ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
 }
