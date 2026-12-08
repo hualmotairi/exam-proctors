@@ -290,7 +290,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <header><div class="in">
   <img src="logo.png" alt="شعار ثانوية الدوغة">
-  <div><h1>لجان ثانوية الدوغة<small id="sub">الفترة الأولى ٢٠٢٦ / ٢٠٢٧</small></h1></div>
+  <div><h1>لجان ثانوية الدوغة<small id="sub">الفترة الأولى 2026 / 2027</small></h1></div>
   <div class="sp"></div>
   <span id="sync" role="status">…</span>
   <button class="menu-btn" id="menuBtn" aria-label="القائمة">⋮</button>
@@ -317,7 +317,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/\d/g, d => '0123456789'[d]);
 const SPARE = 'spare', ABSENT = 'absent', CORR = 'corr', IDLE = 'idle';
 const LS = k => { try { return localStorage.getItem(k) } catch { return null } };
 const LSset = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
@@ -356,7 +356,7 @@ async function load() {
 /* ---------- who is using this device: the token is the owner's, so each person types their name ---------- */
 const me = () => LS('pt_name');
 const stamp = () => ({ by: me() || 'غير معروف', at: new Date().toISOString() });
-const when = iso => new Date(iso).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
+const when = iso => new Date(iso).toLocaleString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
 function askName(change) {
   sheet.dataset.lock = change ? '' : '1';
   $('#sheetBody').innerHTML = `${change ? '<button class="close" aria-label="إغلاق" onclick="sheet.close()">✕</button>' : ''}<h2>اسمك</h2>
@@ -585,7 +585,7 @@ function vDay() {
   const d = D.days[e.id];
   let h = `${dayGrid()}
     <div class="banner t-${e.tone || 'green'}"><h2>${esc(e.day)} ${esc(e.date)}${d ? `<span class="status ${d.approved ? 'ok' : 'draft'}">${d.approved ? 'معتمد' : 'مسودة'}</span>` : ''}</h2>
-    <p>${e.per ? 'من ٨:٠٠، ' + Object.entries(e.per).map(([c, x]) => `${esc(cname(c))}: ${esc(x.s)}`).join('، ') : `${esc(e.subject)}، من ٨:٠٠ إلى ٩:١٥، ${e.comms.length >= comms().length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}`}</p>
+    <p>${e.per ? 'من 8:00، ' + Object.entries(e.per).map(([c, x]) => `${esc(cname(c))}: ${esc(x.s)}`).join('، ') : `${esc(e.subject)}، من 8:00 إلى 9:15، ${e.comms.length >= comms().length ? 'جميع الصفوف' : e.comms.map(cname).join('، ')}`}</p>
     ${d ? `<p class="who">${d.by ? `وزّعه <b>${esc(d.by)}</b> ${esc(when(d.at))}` : 'وُزّع قبل تسجيل الأسماء'}${d.editBy ? `<br>آخر تعديل: <b>${esc(d.editBy)}</b> ${esc(when(d.editAt))}` : ''}${d.approved ? `<br>${d.approvedBy ? `اعتمده <b>${esc(d.approvedBy)}</b> ${esc(when(d.approvedAt))}` : 'اعتُمد قبل تسجيل الأسماء'}` : ''}</p>` : ''}
     <div class="actions">`;
   if (!d) h += `<button class="btn main" data-act="plan">توزيع جدول الملاحظين اليوم</button>`;
@@ -670,7 +670,7 @@ function slides() {
   return S;
 }
 const paper = (t, b, i, n) => `<section class="paper" aria-label="${esc(t)}"><div class="in">
-  <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div><div class="l">الفترة الدراسية الأولى<br>٢٠٢٦ / ٢٠٢٧</div></div>
+  <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div><div class="l">الفترة الدراسية الأولى<br>2026 / 2027</div></div>
   <h2 class="ptitle">${esc(t)}</h2>${b}
   <div class="pfoot"><span>رئيس اللجان: <b>أ. ${esc((D.meta || {}).chief || '')}</b></span><span>صفحة ${AR(i + 1)} من ${AR(n)}</span><span>«الدوغة... نصنع الأثر»</span></div></div></section>`;
 function printStructure() {
@@ -695,17 +695,17 @@ function vDetails() {
 
 /* ---------- print: one page per committee ---------- */
 // special committee has students of several grades: it runs until the day's latest end time
-const lastEnd = e => { const k = t => t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).padStart(5, '0'); return Object.values(e.per).map(x => x.end).sort((a, b) => k(a).localeCompare(k(b))).pop() };
+const lastEnd = e => { const k = t => t.replace(/[0-9]/g, d => '0123456789'.indexOf(d)).padStart(5, '0'); return Object.values(e.per).map(x => x.end).sort((a, b) => k(a).localeCompare(k(b))).pop() };
 function dayPages(e) {
   const row = (n, i, t) => `<tr class="${t === 'r' ? 'r' : ''}"><td class="c">${AR(i)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td class="c" style="width:70px">${t === 'm' ? 'أساسي' : 'احتياط'}</td><td style="width:120px"></td></tr>`;
   return D.committees.filter(c => e.comms.includes(c.id)).map(c => {
     const m = inMap(e.id, c.id, 'm'), r = inMap(e.id, c.id, 'r'), pe = e.per?.[c.id];
     return `<section class="pg">
       <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
-      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+      <div class="tt"><h1>جدول ملاحظي اللجنة</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى 2026 / 2027</span></div>
       <div class="box"><div class="hd">اللجنة ${cno(c)}: ${esc(c.name)}، ${esc(c.place)}</div>
         <div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(pe ? pe.s : e.subject)}</b><small>المادة</small></div>
-        <div><b>٨:٠٠ – ${esc(pe ? pe.end : e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
+        <div><b>8:00 – ${esc(pe ? pe.end : e.per ? lastEnd(e) : '9:15')}</b><small>الزمن</small></div><div><b>${c.students ? AR(c.students) : '—'}</b><small>عدد الطلاب</small></div></div>
         <div class="lead"><b>رئيس اللجنة:</b> ${heads(c).map(x => 'أ. ' + esc(x)).join('، ')}<br><b>${deps(c).length > 1 ? 'النواب' : 'النائب'}:</b> ${deps(c).map(x => 'أ. ' + esc(x)).join('، ')}</div></div>
       <table><thead><tr><th>م</th><th>الملاحظ</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
         ${m.map((n, i) => row(n, i + 1, 'm')).join('')}${r.map((n, i) => row(n, m.length + i + 1, 'r')).join('')}</tbody></table>
@@ -790,9 +790,9 @@ function teams(e) {
 function teamPages(e, key) {
   return teams(e).filter(([k]) => key === 'all' || k === key).map(([, t, rows]) => `<section class="pg">
     <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
-    <div class="tt"><h1>كشف حضور: ${esc(t)}</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى ٢٠٢٦ / ٢٠٢٧</span></div>
+    <div class="tt"><h1>كشف حضور: ${esc(t)}</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى 2026 / 2027</span></div>
     <div class="box"><div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.per ? Object.values(e.per).map(x => x.s).join('، ') : e.subject)}</b><small>المادة</small></div>
-      <div><b>٨:٠٠ – ${esc(e.per ? lastEnd(e) : '٩:١٥')}</b><small>الزمن</small></div><div><b>${AR(rows.length)}</b><small>العدد</small></div></div></div>
+      <div><b>8:00 – ${esc(e.per ? lastEnd(e) : '9:15')}</b><small>الزمن</small></div><div><b>${AR(rows.length)}</b><small>العدد</small></div></div></div>
     <table><thead><tr><th>م</th><th>الاسم</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
       ${rows.map(([n, r], i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td>${esc(r)}</td><td class="s"></td></tr>`).join('')}</tbody></table>
     <div class="sig"><span>المسؤول: ............................</span><span>رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}</span></div>
