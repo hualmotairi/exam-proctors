@@ -644,10 +644,10 @@ function ktable(cap, rows, col, i = 0) { // members table, split in two side by 
     <tbody>${p.map(([n, x]) => `<tr><td class="c">${AR(++i)}</td><td>${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`;
 }
 function slides() {
-  const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو', sup = m.teamsHead ? [m.teamsHead] : [];
+  const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو';
   const S = [], G = groups(), lead = re => byRole(re).map(fm).join('، ');
   const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${cno(g[0])}</b>${esc(gname(g))}<small>${heads(g[0]).map(fm).join('، ')}</small></div>`),
-    ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/) || sup.map(fm).join('')], ['الكنترول', lead(/^رئيس الكنترول/)]]
+    ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ['الكنترول', lead(/^رئيس الكنترول/)]]
       .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
     ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
@@ -662,9 +662,9 @@ function slides() {
   const PER = 30, np = Math.ceil(P.length / PER);
   for (let k = 0; k < np; k++) S.push([`الملاحظون${np > 1 ? ` (${AR(k + 1)} من ${AR(np)})` : ''}`, ktable(`${AR(P.length)} ملاحظًا، يوزَّعون على اللجان يوميًا حسب جدول اليوم`, P.slice(k * PER, (k + 1) * PER).map(n => [n, dept(n)]), 'القسم', k * PER)]);
   const IN = [...new Set(I[phase].flatMap(x => x.names))];
-  S.push(['لجنة التفتيش', roles(['المسؤول', sup, 1], ['رئيس اللجنة', [I.head], 1]) + ktable(`الأعضاء (${AR(IN.length)})، متنقلون على جميع اللجان`, IN.map(n => [n, dept(n)]), 'القسم')]);
+  S.push(['لجنة التفتيش', roles(['رئيس اللجنة', [I.head], 1]) + ktable(`الأعضاء (${AR(IN.length)})، متنقلون على جميع اللجان`, IN.map(n => [n, dept(n)]), 'القسم')]);
   S.push(['لجنة الغرفة السرية', roles(['رئيس اللجنة', byRole(/رئيس الغرفة السرية/), 1]) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
-  S.push(['فريق التدخل السريع', roles(['المسؤول', sup, 1], ['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
+  S.push(['فريق التدخل السريع', roles(['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
   S.push(['الكنترول', roles(['رئيس الكنترول', byRole(/^رئيس الكنترول/), 1], ['نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)]) +
     ktable('أعضاء الكنترول', byRole(/^الكنترول/).map(n => [n, sub(n)]), 'المهمة')]);
   return S;
@@ -788,14 +788,14 @@ function teams(e) {
   ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
 }
 function teamPages(e, key) {
-  return teams(e).filter(([k]) => key === 'all' || k === key).map(([k, t, rows]) => `<section class="pg">
+  return teams(e).filter(([k]) => key === 'all' || k === key).map(([, t, rows]) => `<section class="pg">
     <div class="ph"><div class="r">دولة الكويت – وزارة التربية<br>منطقة الفروانية التعليمية<br>ثانوية الدوغة – بنين</div><img src="logo.png" alt=""></div>
     <div class="tt"><h1>كشف حضور: ${esc(t)}</h1><span>${(e.phase || 'out') === 'out' ? 'اختبارات خارج الجدول، ' : ''}الفترة الأولى 2026 / 2027</span></div>
     <div class="box"><div class="facts"><div><b>${esc(e.day)} ${esc(e.date)}</b><small>اليوم والتاريخ</small></div><div><b>${esc(e.per ? Object.values(e.per).map(x => x.s).join('، ') : e.subject)}</b><small>المادة</small></div>
       <div><b>8:00 – ${esc(e.per ? lastEnd(e) : '9:15')}</b><small>الزمن</small></div><div><b>${AR(rows.length)}</b><small>العدد</small></div></div></div>
     <table><thead><tr><th>م</th><th>الاسم</th><th>القسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>
       ${rows.map(([n, r], i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td>${esc(r)}</td><td class="s"></td></tr>`).join('')}</tbody></table>
-    <div class="sig"><span>المسؤول: ${k !== 'heads' && (D.meta || {}).teamsHead ? 'أ. ' + esc(D.meta.teamsHead) : '............................'}</span><span>رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}</span></div>
+    <div class="sig"><span>المسؤول: ............................</span><span>رئيس اللجان: أ. ${esc((D.meta || {}).chief || '')}</span></div>
     <div class="ft">«الدوغة... نصنع الأثر»</div>
   </section>`).join('');
 }
