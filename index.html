@@ -654,7 +654,7 @@ function slides() {
       .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
     ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
-    ${m.vices ? `<div class="vices">${m.vices.map(n => nb(n, 'نائب رئيس اللجان')).join('')}</div><div class="stem"></div>` : ''}
+    ${m.vices ? `<div class="vices">${m.vices.map(v => nb(v.n, v.t)).join('')}</div><div class="stem"></div>` : ''}
     <div class="tree" style="--n:${br.length}">${br.join('')}</div></div>`]);
   S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(cno(g[0])), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${stud(gstud(g))}` : ''}`,
     heads(g[0]).map(n => nb(n, 'رئيس اللجنة', 1)).join('') + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
