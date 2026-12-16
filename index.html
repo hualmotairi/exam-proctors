@@ -262,6 +262,24 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .pg.land{page:land;font-size:12pt}
 }
 @page land{size:A4 landscape;margin:10mm}
+@page sg{size:A4;margin:8mm 10mm}
+.pg.sg{page:sg}
+.pg.sg .paper{border:0;padding:0;margin:0;border-radius:0}
+.pg.sg .phd{margin-bottom:6px;padding-bottom:6px}
+.pg.sg .phd .s b{font-size:13px}.pg.sg .phd .s span{font-size:10.5px}.pg.sg .phd img{height:34px;width:auto}
+.pg.sg .ptitle{font-size:19px;margin:6px 0}.pg.sg .ptitle::before,.pg.sg .ptitle::after{display:none}
+.pg.sg .sl{display:flex;gap:24px;font-size:12.5px;color:#555;margin:0 0 12px}
+.pg.sg .sf{display:flex;gap:18px;margin:4px 0 14px;font-size:19px;font-weight:700}
+.pg.sg .sf.end{margin:16px 0 0;font-size:15px;font-weight:600}
+.pg.sg .fl{flex:1;display:flex;gap:6px;align-items:flex-end}.pg.sg .fl i{flex:1;border-bottom:1px solid #555;height:18px}
+.pg.sg .sign{width:100%}
+.pg.sg .sign td,.pg.sg .sign th{padding:0 10px;height:var(--h);font-size:16px}
+.pg.sg .sign thead th,.pg.sg .sign thead th.c{height:34px;font-size:14px;color:#fff}
+.pg.sg .sign td:nth-child(2){font-size:17px;font-weight:600}
+.pg.sg .sign td:nth-child(3){font-size:12.5px;color:#555}
+.pg.sg .sign td.c{font-size:13px}
+.pg.sg .sign td:nth-child(4){width:11%}.pg.sg .sign td:last-child{width:28%}
+
 .pg.land .paper{margin:0;border:0;padding:0;border-radius:0}
 .pg.land .paper>.in{min-height:186mm}
 .pg.land .pfoot{margin-top:auto}
@@ -281,6 +299,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .pg table{width:100%;border-collapse:collapse;font-size:12pt}
 .pg th{background:var(--primary);color:#fff;padding:4px;font-weight:600}
 .pg td{border:1px solid var(--line);padding:4px 8px;height:30px}
+.pg.land .ktable td{height:26px;padding:2px 8px}
 .pg td.c{text-align:center;width:34px}
 .pg tr.r td{background:#f6faf9}
 .pg .sig{display:flex;justify-content:space-between;margin-top:14px;font-size:11.5pt}
@@ -658,14 +677,14 @@ function slides() {
     <div class="tree" style="--n:${br.length}">${br.join('')}</div></div>`]);
   S.push(['رؤساء اللجان ونوابهم', G.map(g => hrow(numb(cno(g[0])), esc(gname(g)), `${esc(g[0].place)}${gstud(g) ? `، ${stud(gstud(g))}` : ''}`,
     heads(g[0]).map(n => nb(n, 'رئيس اللجنة', 1)).join('') + deps(g[0]).map(n => nb(n, 'نائب')).join(''))).join('')]);
-  S.push(['توزيع الفرعيات', C.map(c => hrow(numb(cno(c)), esc(c.name), `${esc(c.place)}، ${c.subs ? `${num(c.subs.length, 'فرعية واحدة', 'فرعيتان', 'فرعيات', 'فرعية')}، ${stud(c.subs.reduce((a, b) => a + b, 0))}` : c.students ? stud(c.students) : 'لم تُحدَّد الفرعيات'}، ${obs(c.main)}${c.res ? ` و${AR(c.res)} احتياط` : ''}`,
+  S.push(['توزيع الفرعيات', C.map(c => hrow(numb(cno(c)), esc(c.name), `${esc(c.place)}، ${c.subs ? `${num(c.subs.length, 'فرعية واحدة', 'فرعيتان', 'فرعيات', 'فرعية')}، ${stud(c.subs.reduce((a, b) => a + b, 0))}` : c.students ? stud(c.students) : 'لم تُحدَّد الفرعيات'}، ${obs(c.main + c.res)}`,
     c.subs ? c.subs.map((k, i) => `<div class="sub"><b>${AR(k)}</b><small>${esc((c.subNames || [])[i] || 'فرعية ' + AR(i + 1))}</small></div>`).join('') : '', 'subs')).join('')]);
-  // proctors as one list: they are seated per day, not tied to a committee
-  const P = pool().map(x => x.n).filter(n => home(n).c !== ABSENT).sort((a, b) => dept(a).localeCompare(dept(b), 'ar') || a.localeCompare(b, 'ar'));
-  const PER = 30, np = Math.ceil(P.length / PER);
-  for (let k = 0; k < np; k++) S.push([`الملاحظون${np > 1 ? ` (${AR(k + 1)} من ${AR(np)})` : ''}`, ktable(`${obs(P.length)}، يوزَّعون على اللجان يوميًا حسب جدول اليوم`, P.slice(k * PER, (k + 1) * PER).map(n => [n, dept(n)]), 'القسم', k * PER)]);
+  // fixed proctors of each committee (new chief's rule, 2026-12-16); main and reserve are not shown
+  C.forEach(c => { const P = homeMembers(c.id).sort((a, b) => a.localeCompare(b, 'ar'));
+    if (P.length) S.push([`اللجنة ${cno(c)}: ${c.name}`, roles(['رئيس اللجنة', heads(c), 1], ['نائب رئيس اللجنة', deps(c)]) +
+      ktable('الملاحظون', P.map(n => [n, dept(n)]), 'القسم')]) });
   const IN = [...new Set(I[phase].flatMap(x => x.names))];
-  S.push(['لجنة التفتيش', roles(['رئيس اللجنة', [I.head], 1]) + ktable(`الأعضاء (${AR(IN.length)})، متنقلون على جميع اللجان`, IN.map(n => [n, dept(n)]), 'القسم')]);
+  S.push(['لجنة التفتيش', roles(['رئيس اللجنة', [I.head], 1]) + ktable('أعضاء اللجنة', IN.map(n => [n, dept(n)]), 'القسم')]);
   S.push(['لجنة الغرفة السرية', roles(['رئيس اللجنة', byRole(/رئيس الغرفة السرية/), 1]) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
   S.push(['فريق التدخل السريع', roles(['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
   S.push(['الكنترول', roles(['رئيس الكنترول', byRole(/^رئيس الكنترول/), 1], ['نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)]) +
@@ -679,6 +698,21 @@ const paper = (t, b, i, n) => `<section class="paper" aria-label="${esc(t)}"><di
 function printStructure() {
   const S = slides();
   $('#print').innerHTML = S.map(([t, b], i) => `<div class="pg land">${paper(t, b, i, S.length)}</div>`).join(''); // printed by tools/proctors/record.py
+}
+// one blank signature sheet per committee; the head writes subject, day, date and each proctor's sub-room (record.py sign)
+function printSign() {
+  const f = l => `<span class="fl"><b>${l}:</b><i></i></span>`;
+  $('#print').innerHTML = comms().map(c => { const P = homeMembers(c.id).sort((a, b) => a.localeCompare(b, 'ar'));
+    if (!P.length) return '';
+    const dl = deps(c).length ? `<span><b>${deps(c).length > 1 ? 'نائبا' : 'نائب'} رئيس اللجنة:</b> ${deps(c).map(fm).join('، ')}</span>` : '';
+    return `<div class="pg sg"><section class="paper"><div class="in">
+      <div class="phd"><img src="logo.png" alt="شعار ثانوية الدوغة"><div class="s"><b>ثانوية الدوغة للبنين</b><span>وزارة التربية، منطقة الفروانية التعليمية</span></div></div>
+      <h2 class="ptitle">كشف توقيع ملاحظي اللجنة ${cno(c)}: ${esc(c.name)}</h2>
+      <div class="sl"><span><b>رئيس اللجنة:</b> ${heads(c).map(fm).join('، ')}</span>${dl}</div>
+      <div class="sf">${f('المادة')}${f('اليوم')}${f('التاريخ')}</div>
+      <table class="ktable sign" style="--h:${Math.min(46, Math.floor(780 / P.length))}px"><thead><tr><th class="c">م</th><th>اسم المعلم</th><th>القسم</th><th class="c">الفرعية</th><th>التوقيع</th></tr></thead>
+      <tbody>${P.map((n, i) => `<tr><td class="c">${AR(i + 1)}</td><td>${esc(n)}</td><td>${esc(dept(n))}</td><td></td><td></td></tr>`).join('')}</tbody></table>
+      <div class="sf end">${f('التوقيع')}<span style="flex:1"></span></div></div></section></div>` }).join('');
 }
 
 // Hidden by design: opened from the menu only
