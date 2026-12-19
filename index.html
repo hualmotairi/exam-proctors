@@ -669,7 +669,7 @@ function slides() {
   const C = comms(), I = D.inspection, m = D.meta || {}, sub = r => (D.roles[r].match(/\((.+)\)/) || [])[1] || 'عضو';
   const S = [], G = groups(), lead = re => byRole(re).map(fm).join('، ');
   const br = [...G.map(g => `<div class="br cm"><b>اللجنة ${cno(g[0])}</b>${esc(gname(g))}<small>${heads(g[0]).map(fm).join('، ')}</small></div>`),
-    ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ['الكنترول', lead(/^رئيس الكنترول/)]]
+    ...[['لجنة التفتيش', fm(I.head)], ['الغرفة السرية', lead(/رئيس الغرفة السرية/)], ['التدخل السريع', lead(/رئيس التدخل السريع/)], ...(m.antiCheat ? [['مكافحة الغش', m.antiCheat.map(fm).join('، ')]] : []), ['الكنترول', lead(/^رئيس الكنترول/)]]
       .map(([t, h]) => `<div class="br"><b>${t}</b><small>${h}</small></div>`)];
   S.push(['الهيكل التنظيمي للجان', `<div class="org">
     ${m.chief ? `<div class="nb chief"><small>رئيس اللجان</small>أ. ${esc(m.chief)}</div><div class="stem"></div>` : ''}
@@ -686,7 +686,9 @@ function slides() {
   const IN = [...new Set(I[phase].flatMap(x => x.names))];
   S.push(['لجنة التفتيش', roles(['رئيس اللجنة', [I.head], 1]) + ktable('أعضاء اللجنة', IN.map(n => [n, dept(n)]), 'القسم')]);
   S.push(['لجنة الغرفة السرية', roles(['رئيس اللجنة', byRole(/رئيس الغرفة السرية/), 1]) + ktable('أعضاء اللجنة', byRole(/^الغرفة السرية$/).map(n => [n, 'الغرفة السرية']), 'اللجنة')]);
-  S.push(['فريق التدخل السريع', roles(['رئيس الفريق', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء الفريق', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة')]);
+  const AC = m.antiCheat || []; // anti-cheating team shares the rapid team's page (teacher 2026-12-19)
+  S.push([AC.length ? 'فريق التدخل السريع وفريق مكافحة الغش' : 'فريق التدخل السريع', roles(['رئيس فريق التدخل السريع', byRole(/رئيس التدخل السريع/), 1]) + ktable('أعضاء فريق التدخل السريع', byRole(/^التدخل السريع$/).map(n => [n, 'تدخل سريع']), 'اللجنة') +
+    (AC.length ? `<h3 class="kh">فريق مكافحة الغش</h3>${roles(['عضو الفريق', AC])}` : '')]);
   S.push(['الكنترول', roles(['رئيس الكنترول', byRole(/^رئيس الكنترول/), 1], ['نائب رئيس الكنترول', byRole(/^نائب رئيس الكنترول/)]) +
     ktable('أعضاء الكنترول', byRole(/^الكنترول/).map(n => [n, sub(n)]), 'المهمة')]);
   return S;
@@ -821,7 +823,8 @@ function teams(e) {
   return [
     ['heads', 'رؤساء اللجان ونوابهم', [...G.flatMap(g => [...heads(g[0]).map(n => [n, `رئيس اللجنة ${cno(g[0])}`]), ...deps(g[0]).map(n => [n, `نائب اللجنة ${cno(g[0])}`])])]],
     ['insp', 'لجنة التفتيش', [[I.head, 'رئيس اللجنة'], ...[...new Set([...I[e.phase || 'out'].flatMap(x => x.names), ...((D.days[e.id] || {}).insp || [])])].map(n => [n, 'عضو'])]],
-    ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]]
+    ['rapid', 'فريق التدخل السريع', [...R(/رئيس التدخل السريع/, 'رئيس الفريق'), ...R(/^التدخل السريع$/, 'عضو')]],
+    ...((D.meta || {}).antiCheat ? [['anti', 'فريق مكافحة الغش', D.meta.antiCheat.map(n => [n, 'عضو'])]] : [])
   ].map(([k, t, rows]) => [k, t, rows.filter((r, i, a) => a.findIndex(x => x[0] === r[0]) === i)]); // one row per person
 }
 function teamPages(e, key) {
